@@ -113,6 +113,10 @@ add_library(zatnett_core STATIC
         src/admin/graceful_shutdown.cpp
         src/admin/graceful_shutdown.hpp
 
+        # Monitoring
+        src/monitoring/prometheus_metrics.cpp
+        src/monitoring/prometheus_metrics.hpp
+
         # Security
         src/security/security_types.hpp
         src/security/nonce_store.cpp

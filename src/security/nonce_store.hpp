@@ -11,9 +11,8 @@
 #include <optional>
 
 namespace zatnett {
-namespace security {
-
-/**
+    namespace security {
+        /**
  * @brief Nonce Store for replay protection per security-design.md §1.6
  *
  * Requirements:
@@ -31,41 +30,44 @@ namespace security {
  * This prevents replay attacks where an attacker captures a valid token
  * and attempts to reuse it within the token's validity window.
  */
-class NonceStore {
-public:
-    /**
+        class NonceStore {
+        public:
+            /**
      * @brief Configuration for the nonce store
      */
-    struct Config {
-        std::chrono::seconds ttl{3600};            ///< Nonce lifetime (default: 1 hour)
-        size_t max_entries{100000};                ///< Maximum stored nonces
-        std::chrono::seconds cleanup_interval{300}; ///< Cleanup interval (default: 5 min)
-    };
+            struct Config {
+                std::chrono::seconds ttl{3600}; ///< Nonce lifetime (default: 1 hour)
+                size_t max_entries{100000}; ///< Maximum stored nonces
+                std::chrono::seconds cleanup_interval{300}; ///< Cleanup interval (default: 5 min)
+            };
 
-    /**
+            /**
      * @brief Create a nonce store with default configuration
      *
      * @return std::unique_ptr<NonceStore> Created store
      */
-    static std::unique_ptr<NonceStore> create();
+            static std::unique_ptr<NonceStore> create();
 
-    /**
+            /**
      * @brief Create a nonce store with custom configuration
      *
      * @param config Configuration options
      * @return std::unique_ptr<NonceStore> Created store
      */
-    static std::unique_ptr<NonceStore> create(const Config& config);
+            static std::unique_ptr<NonceStore> create(const Config &config);
 
-    ~NonceStore();
+            ~NonceStore();
 
-    // Non-copyable, non-movable
-    NonceStore(const NonceStore&) = delete;
-    NonceStore& operator=(const NonceStore&) = delete;
-    NonceStore(NonceStore&&) = delete;
-    NonceStore& operator=(NonceStore&&) = delete;
+            // Non-copyable, non-movable
+            NonceStore(const NonceStore &) = delete;
 
-    /**
+            NonceStore &operator=(const NonceStore &) = delete;
+
+            NonceStore(NonceStore &&) = delete;
+
+            NonceStore &operator=(NonceStore &&) = delete;
+
+            /**
      * @brief Check if nonce is valid and consume it (atomic operation)
      *
      * This is the primary method for replay protection. It atomically
@@ -74,9 +76,9 @@ public:
      * @param nonce The nonce to validate and consume
      * @return true if nonce was valid and consumed, false if already used or invalid
      */
-    bool check_and_consume(const std::string& nonce);
+            bool check_and_consume(const std::string &nonce);
 
-    /**
+            /**
      * @brief Check if a nonce exists without consuming it
      *
      * Useful for validation before the consume step.
@@ -84,9 +86,9 @@ public:
      * @param nonce The nonce to check
      * @return true if nonce exists and hasn't expired
      */
-    bool exists(const std::string& nonce) const;
+            bool exists(const std::string &nonce) const;
 
-    /**
+            /**
      * @brief Pre-register a nonce (before it's expected)
      *
      * This is useful when you generate a nonce and want to track it
@@ -95,9 +97,9 @@ public:
      * @param nonce The nonce to register
      * @return true if registered successfully, false if already exists
      */
-    bool register_nonce(const std::string& nonce);
+            bool register_nonce(const std::string &nonce);
 
-    /**
+            /**
      * @brief Generate a cryptographically secure nonce
      *
      * Uses OpenSSL RAND_bytes for cryptographically secure random generation.
@@ -105,17 +107,17 @@ public:
      *
      * @return std::string Generated nonce (43 characters)
      */
-    static std::string generate();
+            static std::string generate();
 
-    /**
+            /**
      * @brief Generate a nonce with custom length
      *
      * @param byte_count Number of random bytes (before base64 encoding)
      * @return std::string Generated nonce
      */
-    static std::string generate(size_t byte_count);
+            static std::string generate(size_t byte_count);
 
-    /**
+            /**
      * @brief Run cleanup of expired entries
      *
      * Should be called periodically (e.g., by a background thread).
@@ -123,60 +125,60 @@ public:
      *
      * @return size_t Number of entries removed
      */
-    size_t cleanup();
+            size_t cleanup();
 
-    /**
+            /**
      * @brief Get the number of stored nonces
      */
-    size_t size() const;
+            size_t size() const;
 
-    /**
+            /**
      * @brief Check if the store is empty
      */
-    bool empty() const;
+            bool empty() const;
 
-    /**
+            /**
      * @brief Clear all stored nonces
      *
      * Warning: This should only be used in exceptional circumstances
      * as it may allow replay attacks for in-flight authentications.
      */
-    void clear();
+            void clear();
 
-    /**
+            /**
      * @brief Get statistics
      */
-    struct Stats {
-        size_t total_stored;        ///< Currently stored nonces
-        size_t total_consumed;      ///< Total nonces consumed (lifetime)
-        size_t total_rejected;      ///< Total nonces rejected (replay attempts)
-        size_t total_expired;       ///< Total nonces expired (cleanup)
-        size_t max_reached;         ///< Maximum entries reached (lifetime)
-    };
-    Stats get_stats() const;
+            struct Stats {
+                size_t total_stored; ///< Currently stored nonces
+                size_t total_consumed; ///< Total nonces consumed (lifetime)
+                size_t total_rejected; ///< Total nonces rejected (replay attempts)
+                size_t total_expired; ///< Total nonces expired (cleanup)
+                size_t max_reached; ///< Maximum entries reached (lifetime)
+            };
 
-private:
-    explicit NonceStore(const Config& config);
+            Stats get_stats() const;
 
-    /**
+        private:
+            explicit NonceStore(const Config &config);
+
+            /**
      * @brief Internal entry structure
      */
-    struct NonceEntry {
-        std::chrono::steady_clock::time_point created_at;
-        std::chrono::steady_clock::time_point expires_at;
-        bool consumed;
-    };
+            struct NonceEntry {
+                std::chrono::steady_clock::time_point created_at;
+                std::chrono::steady_clock::time_point expires_at;
+                bool consumed;
+            };
 
-    Config config_;
-    mutable std::mutex mutex_;
-    std::unordered_map<std::string, NonceEntry> nonces_;
+            Config config_;
+            mutable std::mutex mutex_;
+            std::unordered_map<std::string, NonceEntry> nonces_;
 
-    // Statistics
-    std::atomic<size_t> total_consumed_{0};
-    std::atomic<size_t> total_rejected_{0};
-    std::atomic<size_t> total_expired_{0};
-    std::atomic<size_t> max_reached_{0};
-};
-
-} // namespace security
+            // Statistics
+            std::atomic<size_t> total_consumed_{0};
+            std::atomic<size_t> total_rejected_{0};
+            std::atomic<size_t> total_expired_{0};
+            std::atomic<size_t> max_reached_{0};
+        };
+    } // namespace security
 } // namespace zatnett

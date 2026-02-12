@@ -9,6 +9,7 @@
 #include "common/result.hpp"
 #include "common/types.hpp"
 #include "common/json_utils.hpp"
+#include "common/secure_string.hpp"
 
 #include "crypto/ca.hpp"
 #include "identity/jwks_cache.hpp"
@@ -26,6 +27,7 @@
 #include "admin/cert_issuer.hpp"
 #include "admin/health_check.hpp"
 #include "admin/admin_api.hpp"
+#include "monitoring/prometheus_metrics.hpp"
 
 using namespace zatnett;
 
@@ -68,58 +70,57 @@ int main() {
 
     if (!config_result.has_value()) {
         ZATNETT_LOG_ERROR("Failed to load configuration: {}",
-            config_result.error().to_string());
+                          config_result.error().to_string());
         return 1;
     }
 
-    auto& config_store = *config_result;
+    auto &config_store = *config_result;
 
     // Initialize Certificate Authority
     ZATNETT_INFO("Initializing Certificate Authority...");
-    crypto::CAConfig ca_config;
+    crypto::CertificateAuthority::Config ca_config;
     ca_config.common_name = "Zatnett Root CA";
     ca_config.organization = "Zatnett";
     ca_config.country = "US";
-    ca_config.root_cert_validity_days = 3650;  // 10 years
+    ca_config.root_cert_validity_days = 3650; // 10 years
     ca_config.gateway_cert_validity_hours = 24;
-    ca_config.client_cert_validity_seconds = 3600;  // 1 hour
+    ca_config.client_cert_validity_seconds = 3600; // 1 hour
 
     auto ca_result = crypto::CertificateAuthority::create(
-        "zatnett_ca_password",  // TODO: Load from secure storage
+        SecureString("zatnett_ca_password"), // TODO: Load from secure storage
         ca_config
     );
 
     if (!ca_result.has_value()) {
         ZATNETT_LOG_ERROR("Failed to create Certificate Authority: {}",
-            ca_result.error().to_string());
+                          ca_result.error().to_string());
         return 1;
     }
 
-    auto& ca = std::shared_ptr<crypto::CertificateAuthority>(std::move(*ca_result));
+    auto ca = std::shared_ptr<crypto::CertificateAuthority>(std::move(*ca_result));
 
     // Initialize Identity components
     ZATNETT_INFO("Initializing Identity components...");
 
-    identity::JWKSCache::Config jwks_config;
-    jwks_config.cache_ttl_seconds = 3600;  // 1 hour
-    jwks_config.oidc_issuer = "https://idp.example.com/realms/zatnett";  // TODO: Load from config
+    identity::JWKSClient::Config jwks_config;
+    jwks_config.cache_ttl_seconds = 3600; // 1 hour
     jwks_config.jwks_uri = "https://idp.example.com/realms/zatnett/.well-known/openid-configuration";
 
-    auto jwks_result = identity::JWKSCache::create(jwks_config);
+    auto jwks_result = identity::JWKSClient::create(jwks_config);
 
     if (!jwks_result.has_value()) {
         ZATNETT_LOG_ERROR("Failed to create JWKS cache: {}",
-            jwks_result.error().to_string());
+                          jwks_result.error().to_string());
         return 1;
     }
 
-    auto jwks_cache = std::shared_ptr<identity::JWKSCache>(std::move(*jwks_result));
+    auto jwks_cache = std::shared_ptr<identity::JWKSClient>(std::move(*jwks_result));
 
     identity::TokenValidator::Config validator_config;
-    validator_config.issuer = "https://idp.example.com/realms/zatnett";  // TODO: Load from config
+    validator_config.issuer = "https://idp.example.com/realms/zatnett"; // TODO: Load from config
     validator_config.audience = "zatnett-gateway";
     validator_config.clock_skew_seconds = 30;
-    validator_config.max_token_age_seconds = 600;  // 10 minutes
+    validator_config.max_token_age_seconds = 600; // 10 minutes
 
     auto validator_result = identity::TokenValidator::create(
         jwks_cache,
@@ -128,7 +129,7 @@ int main() {
 
     if (!validator_result.has_value()) {
         ZATNETT_LOG_ERROR("Failed to create Token Validator: {}",
-            validator_result.error().to_string());
+                          validator_result.error().to_string());
         return 1;
     }
 
@@ -144,7 +145,7 @@ int main() {
 
     if (!policy_result.has_value()) {
         ZATNETT_LOG_ERROR("Failed to create Policy Engine: {}",
-            policy_result.error().to_string());
+                          policy_result.error().to_string());
         return 1;
     }
 
@@ -152,40 +153,20 @@ int main() {
 
     // Initialize Session Store
     ZATNETT_INFO("Initializing Session Store...");
-    session::SessionStore::Config session_config;
-    session_config.revalidation_interval_seconds = 300;  // 5 minutes
-    session_config.max_session_duration_seconds = 28800;  // 8 hours
-    session_config.idle_timeout_seconds = 600;  // 10 minutes
+    session::SessionConfig session_config;
+    session_config.revalidation_interval_seconds = 300; // 5 minutes
+    session_config.max_session_duration_seconds = 28800; // 8 hours
+    session_config.idle_timeout_seconds = 600; // 10 minutes
 
-    auto session_store_result = session::SessionStore::create(session_config);
-
-    if (!session_store_result.has_value()) {
-        ZATNETT_LOG_ERROR("Failed to create Session Store: {}",
-            session_store_result.error().to_string());
-        return 1;
-    }
-
-    auto session_store = std::shared_ptr<session::SessionStore>(std::move(*session_store_result));
+    auto session_store = std::make_shared<session::SessionStore>(session_config);
 
     // Initialize Buffer Pool
     ZATNETT_INFO("Initializing Buffer Pool...");
-    gateway::BufferPool::Config buffer_config;
-    buffer_config.buffer_size = 16384;  // 16 KB
-    buffer_config.num_buffers = 1000;  // For 10K sessions
-
-    auto buffer_pool_result = gateway::BufferPool::create(buffer_config);
-
-    if (!buffer_pool_result.has_value()) {
-        ZATNETT_LOG_ERROR("Failed to create Buffer Pool: {}",
-            buffer_pool_result.error().to_string());
-        return 1;
-    }
-
-    auto buffer_pool = std::shared_ptr<gateway::BufferPool>(std::move(*buffer_pool_result));
+    auto buffer_pool = std::make_shared<gateway::BufferPool>(1000, 20000);
 
     // Initialize Tunnel Listener (Data Plane)
     ZATNETT_INFO("Initializing Tunnel Listener (Data Plane)...");
-    gateway::TunnelListener::Config tunnel_config;
+    gateway::TunnelConfig tunnel_config;
     tunnel_config.listen_address = "0.0.0.0";
     tunnel_config.port = 8443;
     tunnel_config.max_connections = 10000;
@@ -209,7 +190,7 @@ int main() {
 
     if (!tunnel_result.has_value()) {
         ZATNETT_LOG_ERROR("Failed to create Tunnel Listener: {}",
-            tunnel_result.error().to_string());
+                          tunnel_result.error().to_string());
         return 1;
     }
 
@@ -217,22 +198,64 @@ int main() {
 
     // Set up session enforcer callback
     tunnel_listener->set_new_connection_callback(
-        [&session_store, &policy_engine](gateway::ClientConnection&& client) {
+        [&session_store, &policy_engine](gateway::ClientConnection &&client) {
             // Extract identity from client certificate
-            auto identity_result = client.identity_uri;
-            if (!identity_result.has_value()) {
+            const auto &identity_uri = client.identity_uri;
+            if (identity_uri.empty()) {
                 ZATNETT_LOG_ERROR("Failed to extract identity from client certificate");
-                // Send DENY response
                 // TODO: Send DENY response
                 close(client.fd);
                 return;
             }
 
-            auto identity = *identity_result;
-
             // Wait for CONNECT message
             // TODO: Handle CONNECT message and policy evaluation
         }
+    );
+
+    // Initialize Admin API Server
+    ZATNETT_INFO("Initializing Admin API Server...");
+    admin::AdminApiConfig admin_config;
+    admin_config.listen_address = "127.0.0.1";
+    admin_config.port = 9443;
+    admin_config.max_connections = 100;
+    admin_config.request_timeout_seconds = 30;
+    admin_config.server_cert_path = "/etc/zatnett/certs/gateway.crt";
+    admin_config.server_key_path = "/etc/zatnett/certs/gateway.key";
+    admin_config.ca_cert_path = "/etc/zatnett/certs/ca.crt";
+
+    auto admin_result = admin::AdminApiServer::create(
+        admin_config,
+        session_store,
+        policy_engine,
+        ca
+    );
+
+    if (!admin_result.has_value()) {
+        ZATNETT_LOG_ERROR("Failed to create Admin API Server: {}",
+                          admin_result.error().to_string());
+        return 1;
+    }
+
+    auto admin_server = std::shared_ptr<admin::AdminApiServer>(std::move(*admin_result));
+
+    // Initialize Prometheus Metrics Server
+    ZATNETT_INFO("Initializing Prometheus Metrics Server...");
+    monitoring::PrometheusConfig prometheus_config;
+    prometheus_config.listen_address = "127.0.0.1";
+    prometheus_config.port = 9090;
+    prometheus_config.metrics_path = "/metrics";
+
+    auto prometheus_result = monitoring::PrometheusMetricsServer::create(prometheus_config);
+
+    if (!prometheus_result.has_value()) {
+        ZATNETT_LOG_ERROR("Failed to create Prometheus Metrics Server: {}",
+                          prometheus_result.error().to_string());
+        return 1;
+    }
+
+    auto prometheus_server = std::shared_ptr<monitoring::PrometheusMetricsServer>(
+        std::move(*prometheus_result)
     );
 
     // Register signal handlers
@@ -243,14 +266,32 @@ int main() {
     // Ignore SIGPIPE
     std::signal(SIGPIPE, SIG_IGN);
 
+    // Start Admin API Server
+    ZATNETT_INFO("Starting Admin API Server on port 9443...");
+    auto admin_start_result = admin_server->start();
+    if (!admin_start_result.has_value()) {
+        ZATNETT_LOG_ERROR("Failed to start Admin API Server: {}",
+                          admin_start_result.error().to_string());
+        return 1;
+    }
+
+    // Start Prometheus Metrics Server
+    ZATNETT_INFO("Starting Prometheus Metrics Server on port 9090...");
+    auto prometheus_start_result = prometheus_server->start();
+    if (!prometheus_start_result.has_value()) {
+        ZATNETT_LOG_ERROR("Failed to start Prometheus Metrics Server: {}",
+                          prometheus_start_result.error().to_string());
+        return 1;
+    }
+
     // Start Tunnel Listener
     ZATNETT_INFO("Starting Tunnel Listener on port 8443...");
     auto start_result = tunnel_listener->start();
 
     if (!start_result.has_value()) {
         ZATNETT_LOG_ERROR("Failed to start Tunnel Listener: {}",
-            start_result.error().to_string());
-    return 1;
+                          start_result.error().to_string());
+        return 1;
     }
 
     ZATNETT_INFO("Tunnel Listener started successfully");
@@ -264,6 +305,12 @@ int main() {
     // Shutdown sequence
     ZATNETT_INFO("Shutdown requested, stopping all components...");
 
+    // Stop Admin API Server
+    admin_server->stop();
+
+    // Stop Prometheus Metrics Server
+    prometheus_server->stop();
+
     // Stop accepting new connections
     tunnel_listener->stop();
 
@@ -271,7 +318,7 @@ int main() {
     std::this_thread::sleep_for(std::chrono::seconds(5));
 
     // TODO: Terminate all active sessions
-    session_store->terminate_all(session::TerminationReason::GatewayShutdown);
+    session_store->terminate_all(session::TerminationReason::Shutdown);
 
     tunnel_listener->stop();
 
