@@ -90,6 +90,52 @@ struct RateLimitingConfig {
 };
 
 /**
+ * @brief Security configuration per security-design.md
+ */
+struct SecurityConfig {
+    // Rate limiting per endpoint
+    int cert_max_requests_per_minute = 10;
+    int tunnel_max_requests_per_minute = 100;
+    int health_max_requests_per_minute = 300;
+    int rate_limit_block_seconds = 300;
+
+    // Nonce/replay protection
+    int nonce_ttl_seconds = 3600;               // 1 hour
+    int nonce_max_entries = 100000;
+    int nonce_cleanup_interval_seconds = 300;   // 5 minutes
+
+    // Resource monitoring thresholds
+    double fd_warning_percent = 80.0;
+    double fd_critical_percent = 90.0;
+    double memory_warning_percent = 70.0;
+    double memory_critical_percent = 80.0;
+    double cpu_warning_percent = 80.0;
+    double cpu_critical_percent = 90.0;
+    double session_warning_percent = 80.0;
+    double session_critical_percent = 90.0;
+    uint64_t memory_limit_bytes = 2147483648;   // 2GB
+    int resource_monitor_interval_seconds = 10;
+
+    // Abuse detection thresholds
+    int auth_failure_threshold = 5;
+    int auth_failure_window_seconds = 300;      // 5 minutes
+    int connection_flood_threshold = 50;
+    int connection_flood_window_seconds = 60;   // 1 minute
+    int malformed_message_threshold = 10;
+    int malformed_window_seconds = 60;
+    int invalid_token_threshold = 10;
+    int invalid_token_window_seconds = 60;
+    int auto_block_score = 100;
+    int auto_block_duration_seconds = 300;      // 5 minutes
+    int abuse_cleanup_interval_seconds = 300;   // 5 minutes
+
+    // Security logging
+    bool enable_security_logging = true;
+    bool log_all_auth_failures = true;
+    bool log_all_policy_decisions = true;
+};
+
+/**
  * @brief Logging configuration per §5.2
  */
 struct LoggingConfig {
@@ -117,6 +163,7 @@ struct AppConfig {
     PolicyConfig policy;
     CertificatesConfig certificates;
     RateLimitingConfig rate_limiting;
+    SecurityConfig security;
     LoggingConfig logging;
     MetricsConfig metrics;
 };

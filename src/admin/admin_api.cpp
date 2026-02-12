@@ -1,4 +1,5 @@
 #include "admin_api.hpp"
+
 #include "common/logging.hpp"
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -82,7 +83,7 @@ Result<void> AdminApiServer::init_ssl_context() {
         });
     }
 
-    // TLS 1.2 minimum (broader compatibility for admin tools)
+    // TLS 1.2 minimum (broad compatibility for admin tools)
     if (SSL_CTX_set_min_proto_version(ssl_ctx_, TLS1_2_VERSION) != 1) {
         SSL_CTX_free(ssl_ctx_);
         ssl_ctx_ = nullptr;
@@ -107,7 +108,7 @@ Result<void> AdminApiServer::init_ssl_context() {
 
     // Load server private key
     if (SSL_CTX_use_PrivateKey_file(ssl_ctx_, config_.server_key_path.c_str(),
-                                    SSL_FILETYPE_PEM) != 1) {
+                                     SSL_FILETYPE_PEM) != 1) {
         SSL_CTX_free(ssl_ctx_);
         ssl_ctx_ = nullptr;
         return std::unexpected(Error{
@@ -133,9 +134,7 @@ Result<void> AdminApiServer::init_ssl_context() {
     SSL_CTX_set_verify(ssl_ctx_, SSL_VERIFY_PEER | SSL_VERIFY_FAIL_IF_NO_PEER_CERT,
                        nullptr);
     SSL_CTX_set_verify_depth(ssl_ctx_, 1);
-
     ZATNETT_INFO("Admin API SSL context initialized (mTLS) on port {}", config_.port);
-
     return {};
 }
 
@@ -167,7 +166,7 @@ Result<int> AdminApiServer::create_server_socket() {
         });
     }
 
-    if (listen(fd, 32) < 0) {
+    if (listen(fd, 128) < 0) {
         close(fd);
         return std::unexpected(Error{
             ErrorCode::IOError,
@@ -191,6 +190,7 @@ Result<void> AdminApiServer::start() {
         running_.store(false, std::memory_order_release);
         return std::unexpected(socket_result.error());
     }
+
     server_fd_ = *socket_result;
 
     accept_thread_ = std::thread(&AdminApiServer::accept_loop, this);
@@ -217,77 +217,24 @@ void AdminApiServer::stop() {
     ZATNETT_INFO("Admin API server stopped");
 }
 
-void AdminApiServer::accept_loop() {
-    while (running_.load(std::memory_order_acquire)) {
-        fd_set read_fds;
-        FD_ZERO(&read_fds);
-        FD_SET(server_fd_, &read_fds);
-
-        struct timeval timeout {};
-        timeout.tv_sec = 1;
-
-        int ret = select(server_fd_ + 1, &read_fds, nullptr, nullptr, &timeout);
-        if (ret <= 0) continue;
-
-        struct sockaddr_in client_addr {};
-        socklen_t client_len = sizeof(client_addr);
-        int client_fd = accept(server_fd_,
-                              reinterpret_cast<struct sockaddr*>(&client_addr),
-                              &client_len);
-
-        if (client_fd < 0) continue;
-
-        char ip_str[INET_ADDRSTRLEN];
-        inet_ntop(AF_INET, &client_addr.sin_addr, ip_str, sizeof(ip_str));
-        std::string source_ip(ip_str);
-
-        if (!check_rate_limit(source_ip)) {
-            rate_limited_.fetch_add(1, std::memory_order_relaxed);
-            close(client_fd);
-            continue;
-        }
-
-        handle_connection(client_fd, source_ip);
-    }
+bool AdminApiServer::is_running() const {
+    return running_.load(std::memory_order_acquire);
 }
 
-void AdminApiServer::handle_connection(int client_fd, const std::string& source_ip) {
-    SSL* ssl = SSL_new(ssl_ctx_);
-    if (!ssl) {
-        close(client_fd);
-        return;
-    }
-
-    SSL_set_fd(ssl, client_fd);
-
-    // Perform TLS handshake
-    if (SSL_accept(ssl) != 1) {
-        auth_failures_.fetch_add(1, std::memory_order_relaxed);
-        SSL_free(ssl);
-        return;
-    }
-
-    record_request(source_ip);
-    total_requests_.fetch_add(1, std::memory_order_relaxed);
-
-    // Read HTTP request
-    std::string method, path;
-    std::map<std::string, std::string> headers;
-    auto body_result = read_http_request(ssl, method, path, headers);
-
-    if (!body_result.has_value()) {
-        send_error_response(ssl, 400, "Invalid request");
-        SSL_free(ssl);
-        return;
-    }
-
-    ZATNETT_DEBUG("Admin API request: {} {} from {}", method, path, source_ip);
-
-    // Route request
-    route_request(ssl, method, path, *body_result);
-
-    SSL_free(ssl);
+AdminApiServer::Stats AdminApiServer::get_stats() const {
+    return Stats{
+        .total_requests = total_requests_.load(std::memory_order_relaxed),
+        .session_list_requests = session_list_requests_.load(std::memory_order_relaxed),
+        .session_terminate_requests = session_terminate_requests_.load(std::memory_order_relaxed),
+        .policy_requests = policy_requests_.load(std::memory_order_relaxed),
+        .auth_failures = auth_failures_.load(std::memory_order_relaxed),
+        .rate_limited = rate_limited_.load(std::memory_order_relaxed)
+    };
 }
+
+// ============================================================================
+// HTTP Helpers
+// ============================================================================
 
 Result<std::string> AdminApiServer::read_http_request(
     SSL* ssl,
@@ -302,7 +249,8 @@ Result<std::string> AdminApiServer::read_http_request(
     size_t header_end = 0;
 
     while (!headers_complete) {
-        int n = SSL_read(ssl, buffer, sizeof(buffer));
+        ssize_t n = SSL_read(ssl, buffer, sizeof(buffer));
+
         if (n <= 0) {
             return std::unexpected(Error{
                 ErrorCode::IOError,
@@ -324,26 +272,30 @@ Result<std::string> AdminApiServer::read_http_request(
 
     if (std::getline(iss, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
+
         std::istringstream rl(line);
         rl >> method >> path;
     }
 
     while (std::getline(iss, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        if (line.empty()) break;
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
 
         size_t colon = line.find(':');
         if (colon != std::string::npos) {
             std::string key = line.substr(0, colon);
             std::string value = line.substr(colon + 1);
 
-            while (!value.empty() && (value.front() == ' ' || value.front() == '\t')) {
+            // Trim whitespace
+            while (!value.empty() && (value.front() == ' ' || value.front() == '\t') {
                 value.erase(0, 1);
             }
 
             for (auto& c : key) {
                 c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
             }
+
             headers[key] = value;
 
             if (key == "content-length") {
@@ -356,83 +308,88 @@ Result<std::string> AdminApiServer::read_http_request(
     std::string body = request_data.substr(body_start);
 
     while (body.size() < content_length) {
-        int n = SSL_read(ssl, buffer, std::min(sizeof(buffer),
+        ssize_t n = SSL_read(ssl, buffer, std::min(sizeof(buffer),
                         content_length - body.size()));
+
         if (n <= 0) break;
+
         body.append(buffer, n);
     }
 
     return body;
 }
 
-void AdminApiServer::route_request(SSL* ssl, const std::string& method,
-                                   const std::string& path,
-                                   const std::string& body) {
-    // Session endpoints
-    if (path == "/api/v1/sessions" && method == "GET") {
-        session_list_requests_.fetch_add(1, std::memory_order_relaxed);
-        handle_list_sessions(ssl, "");
-        return;
-    }
+void AdminApiServer::send_http_response(SSL* ssl, int status_code,
+                                        const std::string& status_text,
+                                        const std::string& content_type,
+                                        const std::string& body) {
+    std::ostringstream oss;
+    oss << "HTTP/1.1 " << status_code << " " << status_text << "\r\n";
+    oss << "Content-Type: " << content_type << "\r\n";
+    oss << "Content-Length: " << body.size() << "\r\n";
+    oss << "Connection: close\r\n";
+    oss << "\r\n";
+    oss << body;
 
-    if (path == "/api/v1/sessions" && method == "DELETE") {
-        session_terminate_requests_.fetch_add(1, std::memory_order_relaxed);
-        handle_terminate_sessions(ssl, body);
-        return;
-    }
+    std::string response = oss.str();
 
-    // Session by ID
-    if (path.starts_with("/api/v1/sessions/")) {
-        std::string id_str = path.substr(17);  // After "/api/v1/sessions/"
-        auto session_id = SessionId::from_string(id_str);
-
-        if (!session_id.has_value()) {
-            send_error_response(ssl, 400, "Invalid session ID");
-            return;
-        }
-
-        if (method == "GET") {
-            handle_get_session(ssl, *session_id);
-        } else if (method == "DELETE") {
-            session_terminate_requests_.fetch_add(1, std::memory_order_relaxed);
-            handle_terminate_session(ssl, *session_id);
-        } else {
-            send_error_response(ssl, 405, "Method not allowed");
-        }
-        return;
-    }
-
-    // Policy endpoints
-    if (path == "/api/v1/policies" && method == "GET") {
-        policy_requests_.fetch_add(1, std::memory_order_relaxed);
-        handle_list_policies(ssl);
-        return;
-    }
-
-    if (path == "/api/v1/policies" && method == "POST") {
-        policy_requests_.fetch_add(1, std::memory_order_relaxed);
-        handle_create_policy(ssl, body);
-        return;
-    }
-
-    if (path.starts_with("/api/v1/policies/")) {
-        std::string rule_id = path.substr(18);
-        policy_requests_.fetch_add(1, std::memory_order_relaxed);
-
-        if (method == "GET") {
-            handle_get_policy(ssl, rule_id);
-        } else if (method == "PUT") {
-            handle_update_policy(ssl, rule_id, body);
-        } else if (method == "DELETE") {
-            handle_delete_policy(ssl, rule_id);
-        } else {
-            send_error_response(ssl, 405, "Method not allowed");
-        }
-        return;
-    }
-
-    send_error_response(ssl, 404, "Not found");
+    SSL_write(ssl, response.c_str(), static_cast<int>(response.size()));
 }
+
+void AdminApiServer::send_json_response(SSL* ssl, int status_code,
+                                        const std::string& status_text,
+                                        const std::string& json) {
+    send_http_response(ssl, status_code, status_text, "application/json", json);
+}
+
+void AdminApiServer::send_error_response(SSL* ssl, int status_code,
+                                         const std::string& error_message) {
+    nlohmann::json error;
+    error["error"] = error_message;
+    send_json_response(ssl, status_code, "Error", error.dump());
+}
+
+bool AdminApiServer::check_rate_limit(const std::string& source_ip) {
+    std::lock_guard lock(rate_limit_mutex_);
+
+    auto it = rate_limit_map_.find(source_ip);
+    if (it == rate_limit_map_.end()) {
+        return true;
+    }
+
+    auto& requests = it->second;
+    auto now = std::chrono::steady_clock::now();
+    auto cutoff = now - std::chrono::minutes(1);
+
+    size_t count = 0;
+    for (const auto& time : requests) {
+        if (time > cutoff) {
+            ++count;
+        }
+    }
+
+    return count < static_cast<size_t>(config_.max_requests_per_minute);
+}
+
+void AdminApiServer::record_request(const std::string& source_ip) {
+    std::lock_guard lock(rate_limit_mutex_);
+
+    auto& requests = rate_limit_map_[source_ip];
+    requests.push_back(std::chrono::steady_clock::now());
+
+    auto cutoff = std::chrono::steady_clock::now() - std::chrono::minutes(5);
+
+    // Clean up old entries
+    requests.erase(
+        std::remove_if(requests.begin(), requests.end(),
+                       [cutoff](const auto& time) { return time < cutoff; }),
+        requests.end()
+    );
+}
+
+// ============================================================================
+// Session Endpoints
+// ============================================================================
 
 void AdminApiServer::handle_list_sessions(SSL* ssl, const std::string& /*query*/) {
     auto sessions = session_store_->get_all_active();
@@ -450,6 +407,7 @@ void AdminApiServer::handle_list_sessions(SSL* ssl, const std::string& /*query*/
         session_json["bytes_sent"] = session->stats().bytes_sent.load();
         session_json["bytes_received"] = session->stats().bytes_received.load();
         session_json["duration_seconds"] = session->duration().count();
+        session_json["policy_rule_id"] = session->policy_rule_id();
 
         response.push_back(session_json);
     }
@@ -477,6 +435,8 @@ void AdminApiServer::handle_get_session(SSL* ssl, const SessionId& session_id) {
     response["bytes_received"] = session->stats().bytes_received.load();
     response["duration_seconds"] = session->duration().count();
     response["idle_seconds"] = session->idle_time().count();
+    response["created_at"] = format_time(session->created_at);
+    response["last_activity"] = format_time(session->stats().last_activity);
 
     send_json_response(ssl, 200, "OK", response.dump());
 }
@@ -521,7 +481,12 @@ void AdminApiServer::handle_terminate_sessions(SSL* ssl, const std::string& body
     } catch (const nlohmann::json::exception& e) {
         send_error_response(ssl, 400, "Invalid JSON");
     }
+    }
 }
+
+// ============================================================================
+// Policy Endpoints
+// ============================================================================
 
 void AdminApiServer::handle_list_policies(SSL* ssl) {
     auto rules = policy_engine_->get_rules();
@@ -567,6 +532,7 @@ void AdminApiServer::handle_update_policy(SSL* ssl, const std::string& rule_id,
                                           const std::string& body) {
     (void)rule_id;
     (void)body;
+
     send_error_response(ssl, 501, "Policy update via API not implemented - use policy file");
 }
 
@@ -586,77 +552,260 @@ void AdminApiServer::handle_delete_policy(SSL* ssl, const std::string& rule_id) 
     send_json_response(ssl, 200, "OK", response.dump());
 }
 
-void AdminApiServer::send_http_response(SSL* ssl, int status_code,
-                                        const std::string& status_text,
-                                        const std::string& content_type,
-                                        const std::string& body) {
-    std::ostringstream oss;
-    oss << "HTTP/1.1 " << status_code << " " << status_text << "\r\n";
-    oss << "Content-Type: " << content_type << "\r\n";
-    oss << "Content-Length: " << body.size() << "\r\n";
-    oss << "Connection: close\r\n";
-    oss << "\r\n";
-    oss << body;
+// ============================================================================
+// HTTP Helpers
+// ============================================================================
 
-    std::string response = oss.str();
-    SSL_write(ssl, response.c_str(), static_cast<int>(response.size()));
-}
+Result<std::string> AdminApiServer::read_http_request(
+    SSL* ssl,
+    std::string& method,
+    std::string& path,
+    std::map<std::string, std::string>& headers
+) {
+    char buffer[4096];
+    std::string request_data;
+    size_t content_length = 0;
+    bool headers_complete = false;
+    size_t header_end = 0;
 
-void AdminApiServer::send_json_response(SSL* ssl, int status_code,
-                                        const std::string& status_text,
-                                        const std::string& json) {
-    send_http_response(ssl, status_code, status_text, "application/json", json);
-}
+    while (!headers_complete) {
+        ssize_t n = SSL_read(ssl, buffer, sizeof(buffer));
+        if (n <= 0) {
+            return std::unexpected(Error{
+                ErrorCode::IOError,
+                "Failed to read request headers",
+                "AdminApiServer::read_http_request"
+            });
+        }
 
-void AdminApiServer::send_error_response(SSL* ssl, int status_code,
-                                         const std::string& error_message) {
-    nlohmann::json error;
-    error["error"] = error_message;
-    send_json_response(ssl, status_code, "Error", error.dump());
-}
-
-bool AdminApiServer::check_rate_limit(const std::string& source_ip) {
-    std::lock_guard lock(rate_limit_mutex_);
-
-    auto it = rate_limit_map_.find(source_ip);
-    if (it == rate_limit_map_.end()) {
-        return true;
+        request_data.append(buffer, n);
+        header_end = request_data.find("\r\n\r\n");
+        if (header_end != std::string::npos) {
+            headers_complete = true;
+        }
     }
 
-    auto& requests = it->second;
-    auto cutoff = std::chrono::steady_clock::now() - std::chrono::minutes(1);
+    // Parse request line and headers
+    std::istringstream iss(request_data.substr(0, header_end));
+    std::string line;
 
-    size_t count = 0;
-    for (const auto& time : requests) {
-        if (time > cutoff) ++count;
+    if (std::getline(iss, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+
+        std::istringstream rl(line);
+        rl >> method >> path;
     }
 
-    return count < static_cast<size_t>(config_.max_requests_per_minute);
+    while (std::getline(iss, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+
+        size_t colon = line.find(':');
+        if (colon != std::string::npos) {
+            std::string key = line.substr(0, colon);
+            std::string value = line.substr(colon + 1);
+
+            // Trim whitespace
+            while (!value.empty() && (value.front() == ' ' || value.front() == '\t') {
+                value.erase(0, 1);
+            }
+
+            for (auto& c : key) {
+                c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            }
+
+            headers[key] = value;
+
+            if (key == "content-length") {
+                content_length = std::stoul(value);
+            }
+        }
+    }
+
+    size_t body_start = header_end + 4;
+    std::string body = request_data.substr(body_start);
+
+    while (body.size() < content_length) {
+        ssize_t n = SSL_read(ssl, buffer, std::min(sizeof(buffer),
+                        content_length - body.size()));
+
+        if (n <= 0) break;
+
+        body.append(buffer, n);
+    }
+
+    return body;
 }
 
-void AdminApiServer::record_request(const std::string& source_ip) {
-    std::lock_guard lock(rate_limit_mutex_);
+void AdminApiServer::route_request(SSL* ssl, const std::string& method,
+                                   const std::string& path,
+                                   const std::string& body) {
+    // Session endpoints
+    if (path == "/api/v1/sessions" && method == "GET") {
+        session_list_requests_.fetch_add(1, std::memory_order_relaxed);
+        handle_list_sessions(ssl, "");
+        return;
+    }
 
-    auto& requests = rate_limit_map_[source_ip];
-    requests.push_back(std::chrono::steady_clock::now());
+    if (path == "/api/v1/sessions" && method == "DELETE") {
+        session_terminate_requests_.fetch_add(1, std::memory_order_relaxed);
+        handle_terminate_sessions(ssl, body);
+        return;
+    }
 
-    auto cutoff = std::chrono::steady_clock::now() - std::chrono::minutes(5);
-    requests.erase(
-        std::remove_if(requests.begin(), requests.end(),
-                       [cutoff](const auto& time) { return time < cutoff; }),
-        requests.end()
+    // Session by ID
+    if (path.starts_with("/api/v1/sessions/")) {
+        std::string id_str = path.substr(17);  // After "/api/v1/sessions/"
+
+        auto session_id = SessionId::from_string(id_str);
+
+        if (!session_id.has_value()) {
+            send_error_response(ssl, 400, "Invalid session ID");
+            return;
+        }
+
+        if (method == "GET") {
+            handle_get_session(ssl, *session_id);
+        } else if (method == "DELETE") {
+            session_terminate_requests_.fetch_add(1, std::memory_order_relaxed);
+            handle_terminate_session(ssl, *session_id);
+        } else {
+            send_error_response(ssl, 405, "Method not allowed");
+        }
+        return;
+    }
+
+    // Policy endpoints
+    if (path == "/api/v1/policies" && method == "GET") {
+        policy_requests_.fetch_add(1, std::memory_order_relaxed);
+        handle_list_policies(ssl);
+        return;
+    }
+
+    if (path == "/api/v1/policies" && method == "POST") {
+        policy_requests_.fetch_add(1, std::memory_order_relaxed);
+        handle_create_policy(ssl, body);
+        return;
+    }
+
+    if (path.starts_with("/api/v1/policies/")) {
+        std::string rule_id = path.substr(18);
+
+        policy_requests_.fetch_add(1, std::memory_order_relaxed);
+
+        if (method == "GET") {
+            handle_get_policy(ssl, rule_id);
+        } else if (method == "PUT") {
+            handle_update_policy(ssl, rule_id, body);
+        } else if (method == "DELETE") {
+            handle_delete_policy(ssl, rule_id);
+        } else {
+            send_error_response(ssl, 405, "Method not allowed");
+        }
+        return;
+    }
+
+    send_error_response(ssl, 404, "Not found");
+}
+
+// ============================================================================
+// Certificate Management Endpoints
+// ============================================================================
+
+void AdminApiServer::handle_list_certificates(SSL* ssl, const std::string& /*query*/) {
+    auto certs = ca_->get_all_certificates();
+
+    nlohmann::json response = nlohmann::json::array();
+
+    for (const auto& cert : certs) {
+        nlohmann::json cert_json;
+        cert_json["serial"] = cert.serial.to_hex();
+        cert_json["identity"] = cert.identity_id;
+        cert_json["issued_at"] = format_time(cert.issued_at);
+        cert_json["expires_at"] = format_time(cert.expires_at);
+        cert_json["status"] = cert.status == crypto::CertStatus::Valid ? "valid" : "revoked";
+        cert_json["revoked_at"] = cert.revoked_at;
+
+        response.push_back(cert_json);
+    }
+
+    send_json_response(ssl, 200, "OK", response.dump());
+}
+
+void AdminApiServer::handle_revoke_certificate(SSL* ssl, const std::string& serial_str) {
+    auto serial_result = crypto::CertificateSerial::from_hex(serial_str);
+
+    if (!serial_result.has_value()) {
+        send_error_response(ssl, 400, "Invalid certificate serial");
+        return;
+    }
+
+    const auto& serial = *serial_result;
+
+    // Check certificate status before revocation
+    auto cert_status = ca_->is_revoked(serial);
+    if (cert_status && cert_status.value() == crypto::CertStatus::Revoked) {
+        send_error_response(ssl, 400, "Certificate already revoked");
+        return;
+    }
+
+    auto result = ca_->revoke_client_certificate(serial);
+    if (!result.has_value()) {
+        send_error_response(ssl, 500, result.error().message());
+        return;
+    }
+
+    nlohmann::json response;
+    response["serial"] = serial.to_hex();
+    response["revoked"] = true;
+    response["revoked_at"] = format_time(std::chrono::system_clock::now());
+    response["revoked_by"] = "admin";
+
+    send_json_response(ssl, 200, "OK", response.dump());
+}
+
+// ============================================================================
+// System Status Endpoint
+// ============================================================================
+
+void AdminApiServer::handle_get_status(SSL* ssl) {
+    nlohmann::json response;
+
+    // Version info
+    response["version"] = "0.1.0";
+
+    // Uptime
+    auto uptime_sec = std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::steady_clock::now() - start_time_
     );
-}
+    response["uptime_seconds"] = static_cast<uint64_t>(uptime_sec.count());
 
-AdminApiServer::Stats AdminApiServer::get_stats() const {
-    return Stats{
-        .total_requests = total_requests_.load(std::memory_order_relaxed),
-        .session_list_requests = session_list_requests_.load(std::memory_order_relaxed),
-        .session_terminate_requests = session_terminate_requests_.load(std::memory_order_relaxed),
-        .policy_requests = policy_requests_.load(std::memory_order_relaxed),
-        .auth_failures = auth_failures_.load(std::memory_order_relaxed),
-        .rate_limited = rate_limited_.load(std::memory_order_relaxed)
-    };
+    // State
+    response["state"] = running_.load() ? "RUNNING" : "STOPPED";
+
+    // Sessions
+    auto stats = session_store_->get_stats();
+    nlohmann::json sessions;
+    sessions["active"] = stats.active_sessions;
+    sessions["limit"] = config_.max_connections;
+
+    // Certificates
+    auto cert_stats = ca_->get_stats();
+    nlohmann::json certificates;
+    certificates["ca_expires_at"] = format_expiry_time(cert_stats.ca_expiry_at);
+    certificates["gateway_cert_expires_at"] = format_expiry_time(cert_stats.gateway_cert_expires_at);
+    certificates["crl_last_updated"] = format_time(cert_stats.crl_last_updated);
+    certificates["total_issued"] = cert_stats.total_issued();
+    certificates["total_revoked"] = cert_stats.total_revoked();
+
+    // Policy
+    auto policy_stats = policy_engine_->get_stats();
+    nlohmann::json policy;
+    policy["rule_count"] = policy_stats.rule_count;
+    policy["last_reload"] = format_time(policy_stats.last_reload);
+
+    send_json_response(ssl, 200, "OK", response.dump());
 }
 
 } // namespace admin

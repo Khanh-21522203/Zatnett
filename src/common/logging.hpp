@@ -205,6 +205,132 @@ inline void metric(const std::string& name, T value, const std::string& unit = "
     }
 }
 
+// ============================================================================
+// Security event logging (per security-design.md §7.2)
+// ============================================================================
+
+/**
+ * @brief Log security event
+ */
+inline void security_event(
+    const std::string& event_type,
+    const std::string& source_ip,
+    const std::string& details,
+    const std::string& severity = "info",
+    const std::string& identity_id = "",
+    const std::string& session_id = ""
+) {
+    if (identity_id.empty() && session_id.empty()) {
+        ZATNETT_INFO("[SECURITY] type={} ip={} severity={} details={}",
+                     event_type, source_ip, severity, details);
+    } else if (session_id.empty()) {
+        ZATNETT_INFO("[SECURITY] type={} ip={} identity={} severity={} details={}",
+                     event_type, source_ip, identity_id, severity, details);
+    } else {
+        ZATNETT_INFO("[SECURITY] type={} ip={} identity={} session={} severity={} details={}",
+                     event_type, source_ip, identity_id, session_id, severity, details);
+    }
+}
+
+/**
+ * @brief Log authentication success
+ */
+inline void auth_success(
+    const std::string& identity_id,
+    const std::string& source_ip,
+    const std::string& method = "certificate"
+) {
+    security_event("auth_success", source_ip,
+                   "Authentication successful via " + method,
+                   "info", identity_id);
+}
+
+/**
+ * @brief Log authentication failure
+ */
+inline void auth_failure(
+    const std::string& source_ip,
+    const std::string& reason,
+    const std::string& identity_id = ""
+) {
+    security_event("auth_failure", source_ip,
+                   "Authentication failed: " + reason,
+                   "warning", identity_id);
+}
+
+/**
+ * @brief Log rate limit event
+ */
+inline void rate_limit(
+    const std::string& source_ip,
+    const std::string& endpoint,
+    uint64_t count,
+    uint64_t limit
+) {
+    ZATNETT_WARN("[SECURITY] type=rate_limited ip={} endpoint={} count={} limit={}",
+                 source_ip, endpoint, count, limit);
+}
+
+/**
+ * @brief Log abuse detection event
+ */
+inline void abuse_detected(
+    const std::string& pattern,
+    const std::string& source_ip,
+    const std::string& details,
+    uint32_t abuse_score
+) {
+    ZATNETT_WARN("[SECURITY] type=abuse_detected ip={} pattern={} score={} details={}",
+                 source_ip, pattern, abuse_score, details);
+}
+
+/**
+ * @brief Log IP blocked event
+ */
+inline void ip_blocked(
+    const std::string& source_ip,
+    const std::string& reason,
+    uint32_t duration_seconds
+) {
+    ZATNETT_LOG_ERROR("[SECURITY] type=ip_blocked ip={} duration={}s reason={}",
+                      source_ip, duration_seconds, reason);
+}
+
+/**
+ * @brief Log resource warning
+ */
+inline void resource_warning(
+    const std::string& resource,
+    double usage_percent,
+    double threshold_percent
+) {
+    ZATNETT_WARN("[SECURITY] type=resource_warning resource={} usage={:.1f}% threshold={:.1f}%",
+                 resource, usage_percent, threshold_percent);
+}
+
+/**
+ * @brief Log resource critical
+ */
+inline void resource_critical(
+    const std::string& resource,
+    double usage_percent,
+    double threshold_percent
+) {
+    ZATNETT_LOG_ERROR("[SECURITY] type=resource_critical resource={} usage={:.1f}% threshold={:.1f}%",
+                      resource, usage_percent, threshold_percent);
+}
+
+/**
+ * @brief Log nonce replay attempt
+ */
+inline void nonce_replay(
+    const std::string& source_ip,
+    const std::string& nonce_prefix
+) {
+    ZATNETT_WARN("[SECURITY] type=nonce_replay ip={} nonce={}... ",
+                 source_ip, nonce_prefix);
+}
+
 } // namespace log
 
 } // namespace zatnett

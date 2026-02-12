@@ -6,12 +6,16 @@
 #include "session/session_store.hpp"
 #include "session/types.hpp"
 #include "policy/engine.hpp"
+#include "policy/types.hpp"
 #include <string>
-#include <memory>
+#include <vector>
+#include <map>
+#include <optional>
 #include <atomic>
 #include <thread>
 #include <functional>
 #include <openssl/ssl.h>
+#include <nlohmann/json.hpp>
 
 namespace zatnett {
 namespace admin {
@@ -36,12 +40,39 @@ struct AdminApiConfig {
 };
 
 /**
+ * @brief Session list filter options
+ */
+struct SessionFilter {
+    std::optional<std::string> identity_id;
+    std::optional<std::string> target_service;
+    session::SessionState state = session::SessionState::Active;
+};
+
+/**
+ * @brief Certificate list filter options
+ */
+struct CertificateFilter {
+    std::optional<std::string> identity_id;
+    std::optional<std::string> status;  // VALID, REVOKED, EXPIRED
+};
+
+/**
+ * @brief Policy list filter options
+ */
+struct PolicyFilter {
+    std::optional<std::string> effect; // ALLOW, DENY
+    std::optional<std::string> attribute;
+};
+
+/**
  * @brief Admin API server per requirements
  *
  * Provides administrative endpoints over mTLS:
  * - Session management (list, terminate)
  * - Policy management (CRUD)
+ * - Certificate management (list, revoke)
  * - Health and metrics
+ * - System status
  *
  * All endpoints require valid admin-scoped client certificate.
  */
@@ -54,6 +85,14 @@ public:
         std::optional<std::string> identity_id;
         std::optional<std::string> target_service;
         session::SessionState state = session::SessionState::Active;
+    };
+
+    /**
+     * @brief Certificate list filter options
+     */
+    struct CertificateFilter {
+        std::optional<std::string> identity_id;
+        std::optional<std::string> status; // VALID, REVOKED, EXPIRED
     };
 
     /**
@@ -94,6 +133,8 @@ public:
         uint64_t session_list_requests;
         uint64_t session_terminate_requests;
         uint64_t policy_requests;
+        uint64_t certificate_list_requests;
+        uint64_t certificate_revoke_requests;
         uint64_t auth_failures;
         uint64_t rate_limited;
     };
@@ -133,9 +174,9 @@ private:
                       const std::string& path,
                       const std::string& body);
 
-    // ========================================================================
+    // =========================================================================
     // Session Endpoints
-    // ========================================================================
+    // =========================================================================
 
     /**
      * @brief GET /api/v1/sessions - List sessions
@@ -145,21 +186,35 @@ private:
     /**
      * @brief GET /api/v1/sessions/{id} - Get session details
      */
-    void handle_get_session(SSL* ssl, const SessionId& session_id);
+    void handle_get_session(SSL* ssl, const session::SessionId& session_id);
 
     /**
      * @brief DELETE /api/v1/sessions/{id} - Terminate session
      */
-    void handle_terminate_session(SSL* ssl, const SessionId& session_id);
+    void handle_terminate_session(SSL* ssl, const session::SessionId& session_id);
 
     /**
      * @brief DELETE /api/v1/sessions - Terminate all sessions for identity
      */
     void handle_terminate_sessions(SSL* ssl, const std::string& body);
 
-    // ========================================================================
+    // =========================================================================
+    // Certificate Management Endpoints
+    // =========================================================================
+
+    /**
+     * @brief GET /api/v1/certificates - List issued certificates
+     */
+    void handle_list_certificates(SSL* ssl, const std::string& query);
+
+    /**
+     * @brief POST /api/v1/certificates/{serial}/revoke - Revoke certificate by serial
+     */
+    void handle_revoke_certificate(SSL* ssl, const std::string& serial);
+
+    // =========================================================================
     // Policy Endpoints
-    // ========================================================================
+    // =========================================================================
 
     /**
      * @brief GET /api/v1/policies - List policies
@@ -187,23 +242,44 @@ private:
      */
     void handle_delete_policy(SSL* ssl, const std::string& rule_id);
 
-    // ========================================================================
-    // HTTP Helpers
-    // ========================================================================
+    // =========================================================================
+    // System Status Endpoint
+    // =========================================================================
 
+    /**
+     * @brief GET /api/v1/status - System status
+     */
+    void handle_get_status(SSL* ssl);
+
+    // =========================================================================
+    // HTTP Helpers
+    // =========================================================================
+
+    /**
+     * @brief Read HTTP request
+     */
     Result<std::string> read_http_request(SSL* ssl, std::string& method,
                                           std::string& path,
                                           std::map<std::string, std::string>& headers);
 
+    /**
+     * @brief Send HTTP response
+     */
     void send_http_response(SSL* ssl, int status_code,
                            const std::string& status_text,
                            const std::string& content_type,
                            const std::string& body);
 
+    /**
+     * @brief Send JSON response
+     */
     void send_json_response(SSL* ssl, int status_code,
                            const std::string& status_text,
-                           const std::string& json);
+                           const std::std::string& json);
 
+    /**
+     * @brief Send error response
+     */
     void send_error_response(SSL* ssl, int status_code,
                             const std::string& error_message);
 
@@ -216,6 +292,11 @@ private:
      * @brief Record request for rate limiting
      */
     void record_request(const std::string& source_ip);
+
+    /**
+     * @brief Generate UUID v4 for request tracking
+     */
+    static std::string generate_request_id();
 
     // Configuration
     AdminApiConfig config_;
@@ -241,8 +322,33 @@ private:
     std::atomic<uint64_t> session_list_requests_{0};
     std::atomic<uint64_t> session_terminate_requests_{0};
     std::atomic<uint64_t> policy_requests_{0};
+    std::atomic<uint64_t> certificate_list_requests_{0};
+    std::atomic<uint64_t> certificate_revoke_requests_{0};
     std::atomic<uint64_t> auth_failures_{0};
     std::atomic<uint64_t> rate_limited_{0};
+};
+
+    // UUID generator for request tracking
+    std::atomic<uint64_t> request_id_counter_{0};
+
+    // ============================================================================
+    // Helper methods for certificate info
+    // ============================================================================
+
+    /**
+     * @brief Format certificate serial as hex string
+     */
+    static std::string cert_serial_to_hex(const crypto::CertificateSerial& serial);
+
+    /**
+     * @brief Format expiry time as ISO 8601 timestamp
+     */
+    static std::string format_expiry_time(const std::chrono::system_clock::time_point& tp);
+
+    /**
+     * @brief Get certificate status string
+     */
+    static std::string cert_status_to_string(crypto::CertStatus status);
 };
 
 } // namespace admin

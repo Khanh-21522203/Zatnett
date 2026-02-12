@@ -100,7 +100,19 @@ enum class ErrorCode : uint16_t {
     ConnectionReset = 602,
     ConnectionTimeout = 603,
     ProxyFailed = 604,
-    BackendUnreachable = 605
+    BackendUnreachable = 605,
+
+    // Security errors (700-799)
+    RateLimitExceeded = 700,         ///< Request exceeded rate limit
+    IPBlocked = 701,                 ///< IP address is blocked
+    NonceReuse = 702,                ///< Nonce has already been used (replay attack)
+    NonceExpired = 703,              ///< Nonce has expired
+    ResourceExhausted = 704,         ///< System resources exhausted
+    AbuseDetected = 705,             ///< Abuse pattern detected
+    SecurityViolation = 706,         ///< General security violation
+    SuspiciousActivity = 707,        ///< Suspicious activity detected
+    ConnectionLimitReached = 708,    ///< Connection limit reached
+    AuthRateLimited = 709            ///< Authentication rate limited
 };
 
 /**

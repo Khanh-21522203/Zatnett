@@ -23,6 +23,7 @@ const char* Error::category() const noexcept {
     if (code_val >= 400 && code_val <= 499) return "Policy";
     if (code_val >= 500 && code_val <= 599) return "Session";
     if (code_val >= 600 && code_val <= 699) return "Network";
+    if (code_val >= 700 && code_val <= 799) return "Security";
 
     return "Unknown";
 }
@@ -107,6 +108,18 @@ const char* Error::code_name() const noexcept {
         case ErrorCode::ConnectionTimeout: return "ConnectionTimeout";
         case ErrorCode::ProxyFailed: return "ProxyFailed";
         case ErrorCode::BackendUnreachable: return "BackendUnreachable";
+
+        // Security errors
+        case ErrorCode::RateLimitExceeded: return "RateLimitExceeded";
+        case ErrorCode::IPBlocked: return "IPBlocked";
+        case ErrorCode::NonceReuse: return "NonceReuse";
+        case ErrorCode::NonceExpired: return "NonceExpired";
+        case ErrorCode::ResourceExhausted: return "ResourceExhausted";
+        case ErrorCode::AbuseDetected: return "AbuseDetected";
+        case ErrorCode::SecurityViolation: return "SecurityViolation";
+        case ErrorCode::SuspiciousActivity: return "SuspiciousActivity";
+        case ErrorCode::ConnectionLimitReached: return "ConnectionLimitReached";
+        case ErrorCode::AuthRateLimited: return "AuthRateLimited";
 
         default: return "UnknownErrorCode";
     }

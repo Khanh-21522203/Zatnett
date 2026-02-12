@@ -112,6 +112,17 @@ add_library(zatnett_core STATIC
         src/admin/admin_api.hpp
         src/admin/graceful_shutdown.cpp
         src/admin/graceful_shutdown.hpp
+
+        # Security
+        src/security/security_types.hpp
+        src/security/nonce_store.cpp
+        src/security/nonce_store.hpp
+        src/security/rate_limiter.cpp
+        src/security/rate_limiter.hpp
+        src/security/resource_monitor.cpp
+        src/security/resource_monitor.hpp
+        src/security/abuse_detector.cpp
+        src/security/abuse_detector.hpp
 )
 
 target_include_directories(zatnett_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
