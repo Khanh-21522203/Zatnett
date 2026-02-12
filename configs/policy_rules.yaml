@@ -1,0 +1,97 @@
+# Zatnett Policy Rules
+# ABAC rules with deny-overrides algorithm
+
+rules:
+  # High priority: Always deny guests
+  - id: deny-all-guests
+    decision: deny
+    description: "Deny all access to guest users"
+    priority: 100
+    subject:
+      groups: guest
+
+  # High priority: Deny access from untrusted devices
+  - id: deny-untrusted-devices
+    decision: deny
+    description: "Deny access from untrusted devices"
+    priority: 99
+    context:
+      device_trust: untrusted
+
+  # Admin rules: Full access
+  - id: allow-admins-full-access
+    decision: allow
+    description: "Allow admins full access to all resources"
+    priority: 90
+    subject:
+      groups: admin
+
+  # Database rules
+  - id: allow-dba-database-admin
+    decision: allow
+    description: "Allow DBAs to administer databases"
+    priority: 80
+    subject:
+      groups: dba
+    resource:
+      type: database
+    action:
+      action: admin
+
+  - id: allow-developers-database-read
+    decision: allow
+    description: "Allow developers read access to development databases"
+    priority: 70
+    subject:
+      groups: developers
+    resource:
+      environment: development
+      type: database
+    action:
+      action: read
+
+  # SSH rules
+  - id: allow-ops-ssh-production
+    decision: allow
+    description: "Allow ops team SSH access to production servers"
+    priority: 75
+    subject:
+      groups: ops
+    resource:
+      type: server
+      environment: production
+    action:
+      action: ssh
+
+  - id: allow-developers-ssh-development
+    decision: allow
+    description: "Allow developers SSH access to development servers"
+    priority: 74
+    subject:
+      groups: developers
+    resource:
+      type: server
+      environment: development
+    action:
+      action: ssh
+
+  # Time-based access (example with context)
+  - id: deny-after-hours-non-emergency
+    decision: deny
+    description: "Deny non-emergency access outside business hours"
+    priority: 60
+    context:
+      business_hours: "false"
+      emergency: "false"
+
+  # Default allow for authenticated users to read public resources
+  - id: allow-public-resources-read
+    decision: allow
+    description: "Allow all authenticated users to read public resources"
+    priority: 10
+    resource:
+      visibility: public
+    action:
+      action: read
+
+  # Note: Any access not explicitly allowed will be denied (default deny)

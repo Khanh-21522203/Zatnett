@@ -1,0 +1,7 @@
+result_test 1 0.00385031
+error_test 1 0.00334621
+secure_string_test 1 0.00365482
+crypto_test 1 0.0216249
+identity_test 1 0.00373401
+policy_test 1 0.00452737
+---

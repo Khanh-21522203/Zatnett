@@ -1,0 +1,502 @@
+Start testing: Feb 12 09:37 +07
+----------------------------------------------------------
+1/6 Testing: result_test
+1/6 Test: result_test
+Command: "/home/khanh.dao/Projects/SideProjects/Zatnett/build/result_test"
+Directory: /home/khanh.dao/Projects/SideProjects/Zatnett/build
+"result_test" start time: Feb 12 09:37 +07
+Output:
+----------------------------------------------------------
+Running main() from /home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 25 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 8 tests from ResultTest
+[ RUN      ] ResultTest.SuccessCase
+[       OK ] ResultTest.SuccessCase (0 ms)
+[ RUN      ] ResultTest.ErrorCase
+[       OK ] ResultTest.ErrorCase (0 ms)
+[ RUN      ] ResultTest.VoidResult
+[       OK ] ResultTest.VoidResult (0 ms)
+[ RUN      ] ResultTest.ComplexType
+[       OK ] ResultTest.ComplexType (0 ms)
+[ RUN      ] ResultTest.UnwrapOr
+[       OK ] ResultTest.UnwrapOr (0 ms)
+[ RUN      ] ResultTest.MapResult
+[       OK ] ResultTest.MapResult (0 ms)
+[ RUN      ] ResultTest.ErrorPropagation
+[       OK ] ResultTest.ErrorPropagation (0 ms)
+[ RUN      ] ResultTest.Macros
+[       OK ] ResultTest.Macros (0 ms)
+[----------] 8 tests from ResultTest (0 ms total)
+
+[----------] 7 tests from SecureBufferTest
+[ RUN      ] SecureBufferTest.Construction
+[       OK ] SecureBufferTest.Construction (0 ms)
+[ RUN      ] SecureBufferTest.ConstructionWithData
+[       OK ] SecureBufferTest.ConstructionWithData (0 ms)
+[ RUN      ] SecureBufferTest.MoveSemantics
+[       OK ] SecureBufferTest.MoveSemantics (0 ms)
+[ RUN      ] SecureBufferTest.Clear
+[       OK ] SecureBufferTest.Clear (0 ms)
+[ RUN      ] SecureBufferTest.Resize
+[       OK ] SecureBufferTest.Resize (0 ms)
+[ RUN      ] SecureBufferTest.ConstantTimeEquals
+[       OK ] SecureBufferTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureBufferTest.Append
+[       OK ] SecureBufferTest.Append (0 ms)
+[----------] 7 tests from SecureBufferTest (0 ms total)
+
+[----------] 10 tests from SecureStringTest
+[ RUN      ] SecureStringTest.Construction
+[       OK ] SecureStringTest.Construction (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromString
+[       OK ] SecureStringTest.ConstructionFromString (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromStringView
+[       OK ] SecureStringTest.ConstructionFromStringView (0 ms)
+[ RUN      ] SecureStringTest.MoveSemantics
+[       OK ] SecureStringTest.MoveSemantics (0 ms)
+[ RUN      ] SecureStringTest.Clear
+[       OK ] SecureStringTest.Clear (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEquals
+[       OK ] SecureStringTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEqualsCString
+[       OK ] SecureStringTest.ConstantTimeEqualsCString (0 ms)
+[ RUN      ] SecureStringTest.Indexing
+[       OK ] SecureStringTest.Indexing (0 ms)
+[ RUN      ] SecureStringTest.EmptyString
+[       OK ] SecureStringTest.EmptyString (0 ms)
+[ RUN      ] SecureStringTest.SpecialCharacters
+[       OK ] SecureStringTest.SpecialCharacters (0 ms)
+[----------] 10 tests from SecureStringTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 25 tests from 3 test suites ran. (0 ms total)
+[  PASSED  ] 25 tests.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"result_test" end time: Feb 12 09:37 +07
+"result_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/6 Testing: error_test
+2/6 Test: error_test
+Command: "/home/khanh.dao/Projects/SideProjects/Zatnett/build/error_test"
+Directory: /home/khanh.dao/Projects/SideProjects/Zatnett/build
+"error_test" start time: Feb 12 09:37 +07
+Output:
+----------------------------------------------------------
+Running main() from /home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 26 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 9 tests from ErrorTest
+[ RUN      ] ErrorTest.Construction
+[       OK ] ErrorTest.Construction (0 ms)
+[ RUN      ] ErrorTest.ConstructionWithContext
+[       OK ] ErrorTest.ConstructionWithContext (0 ms)
+[ RUN      ] ErrorTest.BooleanOperator
+[       OK ] ErrorTest.BooleanOperator (0 ms)
+[ RUN      ] ErrorTest.ToString
+[       OK ] ErrorTest.ToString (0 ms)
+[ RUN      ] ErrorTest.Category
+[       OK ] ErrorTest.Category (0 ms)
+[ RUN      ] ErrorTest.CodeName
+[       OK ] ErrorTest.CodeName (0 ms)
+[ RUN      ] ErrorTest.Macro
+[       OK ] ErrorTest.Macro (0 ms)
+[ RUN      ] ErrorTest.MacroWithContext
+[       OK ] ErrorTest.MacroWithContext (0 ms)
+[ RUN      ] ErrorTest.ErrorCodeRanges
+[       OK ] ErrorTest.ErrorCodeRanges (0 ms)
+[----------] 9 tests from ErrorTest (0 ms total)
+
+[----------] 7 tests from SecureBufferTest
+[ RUN      ] SecureBufferTest.Construction
+[       OK ] SecureBufferTest.Construction (0 ms)
+[ RUN      ] SecureBufferTest.ConstructionWithData
+[       OK ] SecureBufferTest.ConstructionWithData (0 ms)
+[ RUN      ] SecureBufferTest.MoveSemantics
+[       OK ] SecureBufferTest.MoveSemantics (0 ms)
+[ RUN      ] SecureBufferTest.Clear
+[       OK ] SecureBufferTest.Clear (0 ms)
+[ RUN      ] SecureBufferTest.Resize
+[       OK ] SecureBufferTest.Resize (0 ms)
+[ RUN      ] SecureBufferTest.ConstantTimeEquals
+[       OK ] SecureBufferTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureBufferTest.Append
+[       OK ] SecureBufferTest.Append (0 ms)
+[----------] 7 tests from SecureBufferTest (0 ms total)
+
+[----------] 10 tests from SecureStringTest
+[ RUN      ] SecureStringTest.Construction
+[       OK ] SecureStringTest.Construction (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromString
+[       OK ] SecureStringTest.ConstructionFromString (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromStringView
+[       OK ] SecureStringTest.ConstructionFromStringView (0 ms)
+[ RUN      ] SecureStringTest.MoveSemantics
+[       OK ] SecureStringTest.MoveSemantics (0 ms)
+[ RUN      ] SecureStringTest.Clear
+[       OK ] SecureStringTest.Clear (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEquals
+[       OK ] SecureStringTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEqualsCString
+[       OK ] SecureStringTest.ConstantTimeEqualsCString (0 ms)
+[ RUN      ] SecureStringTest.Indexing
+[       OK ] SecureStringTest.Indexing (0 ms)
+[ RUN      ] SecureStringTest.EmptyString
+[       OK ] SecureStringTest.EmptyString (0 ms)
+[ RUN      ] SecureStringTest.SpecialCharacters
+[       OK ] SecureStringTest.SpecialCharacters (0 ms)
+[----------] 10 tests from SecureStringTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 26 tests from 3 test suites ran. (0 ms total)
+[  PASSED  ] 26 tests.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"error_test" end time: Feb 12 09:37 +07
+"error_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/6 Testing: secure_string_test
+3/6 Test: secure_string_test
+Command: "/home/khanh.dao/Projects/SideProjects/Zatnett/build/secure_string_test"
+Directory: /home/khanh.dao/Projects/SideProjects/Zatnett/build
+"secure_string_test" start time: Feb 12 09:37 +07
+Output:
+----------------------------------------------------------
+Running main() from /home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 17 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 7 tests from SecureBufferTest
+[ RUN      ] SecureBufferTest.Construction
+[       OK ] SecureBufferTest.Construction (0 ms)
+[ RUN      ] SecureBufferTest.ConstructionWithData
+[       OK ] SecureBufferTest.ConstructionWithData (0 ms)
+[ RUN      ] SecureBufferTest.MoveSemantics
+[       OK ] SecureBufferTest.MoveSemantics (0 ms)
+[ RUN      ] SecureBufferTest.Clear
+[       OK ] SecureBufferTest.Clear (0 ms)
+[ RUN      ] SecureBufferTest.Resize
+[       OK ] SecureBufferTest.Resize (0 ms)
+[ RUN      ] SecureBufferTest.ConstantTimeEquals
+[       OK ] SecureBufferTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureBufferTest.Append
+[       OK ] SecureBufferTest.Append (0 ms)
+[----------] 7 tests from SecureBufferTest (0 ms total)
+
+[----------] 10 tests from SecureStringTest
+[ RUN      ] SecureStringTest.Construction
+[       OK ] SecureStringTest.Construction (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromString
+[       OK ] SecureStringTest.ConstructionFromString (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromStringView
+[       OK ] SecureStringTest.ConstructionFromStringView (0 ms)
+[ RUN      ] SecureStringTest.MoveSemantics
+[       OK ] SecureStringTest.MoveSemantics (0 ms)
+[ RUN      ] SecureStringTest.Clear
+[       OK ] SecureStringTest.Clear (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEquals
+[       OK ] SecureStringTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEqualsCString
+[       OK ] SecureStringTest.ConstantTimeEqualsCString (0 ms)
+[ RUN      ] SecureStringTest.Indexing
+[       OK ] SecureStringTest.Indexing (0 ms)
+[ RUN      ] SecureStringTest.EmptyString
+[       OK ] SecureStringTest.EmptyString (0 ms)
+[ RUN      ] SecureStringTest.SpecialCharacters
+[       OK ] SecureStringTest.SpecialCharacters (0 ms)
+[----------] 10 tests from SecureStringTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 17 tests from 2 test suites ran. (0 ms total)
+[  PASSED  ] 17 tests.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"secure_string_test" end time: Feb 12 09:37 +07
+"secure_string_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/6 Testing: crypto_test
+4/6 Test: crypto_test
+Command: "/home/khanh.dao/Projects/SideProjects/Zatnett/build/crypto_test"
+Directory: /home/khanh.dao/Projects/SideProjects/Zatnett/build
+"crypto_test" start time: Feb 12 09:37 +07
+Output:
+----------------------------------------------------------
+Running main() from /home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 26 tests from 4 test suites.
+[----------] Global test environment set-up.
+[----------] 6 tests from CryptoTest
+[ RUN      ] CryptoTest.GenerateP256Key
+[       OK ] CryptoTest.GenerateP256Key (1 ms)
+[ RUN      ] CryptoTest.GenerateP384Key
+[       OK ] CryptoTest.GenerateP384Key (0 ms)
+[ RUN      ] CryptoTest.CreateRootCertificate
+[       OK ] CryptoTest.CreateRootCertificate (1 ms)
+[ RUN      ] CryptoTest.CreateCSR
+[       OK ] CryptoTest.CreateCSR (0 ms)
+[ RUN      ] CryptoTest.CertificateToFromPEM
+[       OK ] CryptoTest.CertificateToFromPEM (1 ms)
+[ RUN      ] CryptoTest.CreateCRL
+[       OK ] CryptoTest.CreateCRL (1 ms)
+[----------] 6 tests from CryptoTest (6 ms total)
+
+[----------] 3 tests from CATest
+[ RUN      ] CATest.CreateNewCA
+[       OK ] CATest.CreateNewCA (1 ms)
+[ RUN      ] CATest.IssueClientCertificate
+[       OK ] CATest.IssueClientCertificate (4 ms)
+[ RUN      ] CATest.ValidateCertificate
+[       OK ] CATest.ValidateCertificate (3 ms)
+[----------] 3 tests from CATest (9 ms total)
+
+[----------] 7 tests from SecureBufferTest
+[ RUN      ] SecureBufferTest.Construction
+[       OK ] SecureBufferTest.Construction (0 ms)
+[ RUN      ] SecureBufferTest.ConstructionWithData
+[       OK ] SecureBufferTest.ConstructionWithData (0 ms)
+[ RUN      ] SecureBufferTest.MoveSemantics
+[       OK ] SecureBufferTest.MoveSemantics (0 ms)
+[ RUN      ] SecureBufferTest.Clear
+[       OK ] SecureBufferTest.Clear (0 ms)
+[ RUN      ] SecureBufferTest.Resize
+[       OK ] SecureBufferTest.Resize (0 ms)
+[ RUN      ] SecureBufferTest.ConstantTimeEquals
+[       OK ] SecureBufferTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureBufferTest.Append
+[       OK ] SecureBufferTest.Append (0 ms)
+[----------] 7 tests from SecureBufferTest (0 ms total)
+
+[----------] 10 tests from SecureStringTest
+[ RUN      ] SecureStringTest.Construction
+[       OK ] SecureStringTest.Construction (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromString
+[       OK ] SecureStringTest.ConstructionFromString (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromStringView
+[       OK ] SecureStringTest.ConstructionFromStringView (0 ms)
+[ RUN      ] SecureStringTest.MoveSemantics
+[       OK ] SecureStringTest.MoveSemantics (0 ms)
+[ RUN      ] SecureStringTest.Clear
+[       OK ] SecureStringTest.Clear (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEquals
+[       OK ] SecureStringTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEqualsCString
+[       OK ] SecureStringTest.ConstantTimeEqualsCString (0 ms)
+[ RUN      ] SecureStringTest.Indexing
+[       OK ] SecureStringTest.Indexing (0 ms)
+[ RUN      ] SecureStringTest.EmptyString
+[       OK ] SecureStringTest.EmptyString (0 ms)
+[ RUN      ] SecureStringTest.SpecialCharacters
+[       OK ] SecureStringTest.SpecialCharacters (0 ms)
+[----------] 10 tests from SecureStringTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 26 tests from 4 test suites ran. (16 ms total)
+[  PASSED  ] 26 tests.
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"crypto_test" end time: Feb 12 09:37 +07
+"crypto_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/6 Testing: identity_test
+5/6 Test: identity_test
+Command: "/home/khanh.dao/Projects/SideProjects/Zatnett/build/identity_test"
+Directory: /home/khanh.dao/Projects/SideProjects/Zatnett/build
+"identity_test" start time: Feb 12 09:37 +07
+Output:
+----------------------------------------------------------
+Running main() from /home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 23 tests from 4 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from JWKSTest
+[ RUN      ] JWKSTest.CreateClient
+[       OK ] JWKSTest.CreateClient (0 ms)
+[ RUN      ] JWKSTest.ConfigValidation
+[       OK ] JWKSTest.ConfigValidation (0 ms)
+[----------] 2 tests from JWKSTest (0 ms total)
+
+[----------] 4 tests from ValidatorTest
+[ RUN      ] ValidatorTest.CreateValidator
+[       OK ] ValidatorTest.CreateValidator (0 ms)
+[ RUN      ] ValidatorTest.ConfigValidation
+[       OK ] ValidatorTest.ConfigValidation (0 ms)
+[ RUN      ] ValidatorTest.TokenStructure
+[       OK ] ValidatorTest.TokenStructure (0 ms)
+[ RUN      ] ValidatorTest.UnsafeExtraction
+[       OK ] ValidatorTest.UnsafeExtraction (0 ms)
+[----------] 4 tests from ValidatorTest (0 ms total)
+
+[----------] 7 tests from SecureBufferTest
+[ RUN      ] SecureBufferTest.Construction
+[       OK ] SecureBufferTest.Construction (0 ms)
+[ RUN      ] SecureBufferTest.ConstructionWithData
+[       OK ] SecureBufferTest.ConstructionWithData (0 ms)
+[ RUN      ] SecureBufferTest.MoveSemantics
+[       OK ] SecureBufferTest.MoveSemantics (0 ms)
+[ RUN      ] SecureBufferTest.Clear
+[       OK ] SecureBufferTest.Clear (0 ms)
+[ RUN      ] SecureBufferTest.Resize
+[       OK ] SecureBufferTest.Resize (0 ms)
+[ RUN      ] SecureBufferTest.ConstantTimeEquals
+[       OK ] SecureBufferTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureBufferTest.Append
+[       OK ] SecureBufferTest.Append (0 ms)
+[----------] 7 tests from SecureBufferTest (0 ms total)
+
+[----------] 10 tests from SecureStringTest
+[ RUN      ] SecureStringTest.Construction
+[       OK ] SecureStringTest.Construction (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromString
+[       OK ] SecureStringTest.ConstructionFromString (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromStringView
+[       OK ] SecureStringTest.ConstructionFromStringView (0 ms)
+[ RUN      ] SecureStringTest.MoveSemantics
+[       OK ] SecureStringTest.MoveSemantics (0 ms)
+[ RUN      ] SecureStringTest.Clear
+[       OK ] SecureStringTest.Clear (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEquals
+[       OK ] SecureStringTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEqualsCString
+[       OK ] SecureStringTest.ConstantTimeEqualsCString (0 ms)
+[ RUN      ] SecureStringTest.Indexing
+[       OK ] SecureStringTest.Indexing (0 ms)
+[ RUN      ] SecureStringTest.EmptyString
+[       OK ] SecureStringTest.EmptyString (0 ms)
+[ RUN      ] SecureStringTest.SpecialCharacters
+[       OK ] SecureStringTest.SpecialCharacters (0 ms)
+[----------] 10 tests from SecureStringTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 23 tests from 4 test suites ran. (0 ms total)
+[  PASSED  ] 23 tests.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"identity_test" end time: Feb 12 09:37 +07
+"identity_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/6 Testing: policy_test
+6/6 Test: policy_test
+Command: "/home/khanh.dao/Projects/SideProjects/Zatnett/build/policy_test"
+Directory: /home/khanh.dao/Projects/SideProjects/Zatnett/build
+"policy_test" start time: Feb 12 09:37 +07
+Output:
+----------------------------------------------------------
+Running main() from /home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 34 tests from 5 test suites.
+[----------] Global test environment set-up.
+[----------] 5 tests from AttributeMatcherTest
+[ RUN      ] AttributeMatcherTest.ExactMatch
+[       OK ] AttributeMatcherTest.ExactMatch (0 ms)
+[ RUN      ] AttributeMatcherTest.ContainsMatch
+[       OK ] AttributeMatcherTest.ContainsMatch (0 ms)
+[ RUN      ] AttributeMatcherTest.PrefixMatch
+[       OK ] AttributeMatcherTest.PrefixMatch (0 ms)
+[ RUN      ] AttributeMatcherTest.SuffixMatch
+[       OK ] AttributeMatcherTest.SuffixMatch (0 ms)
+[ RUN      ] AttributeMatcherTest.RegexMatch
+[       OK ] AttributeMatcherTest.RegexMatch (0 ms)
+[----------] 5 tests from AttributeMatcherTest (0 ms total)
+
+[----------] 3 tests from RuleTest
+[ RUN      ] RuleTest.MatchesAdminUser
+[       OK ] RuleTest.MatchesAdminUser (0 ms)
+[ RUN      ] RuleTest.DoesNotMatchRegularUser
+[       OK ] RuleTest.DoesNotMatchRegularUser (0 ms)
+[ RUN      ] RuleTest.DoesNotMatchWriteAction
+[       OK ] RuleTest.DoesNotMatchWriteAction (0 ms)
+[----------] 3 tests from RuleTest (0 ms total)
+
+[----------] 9 tests from PolicyEngineTest
+[ RUN      ] PolicyEngineTest.CreateEngine
+[       OK ] PolicyEngineTest.CreateEngine (0 ms)
+[ RUN      ] PolicyEngineTest.ConfigValidation
+[       OK ] PolicyEngineTest.ConfigValidation (0 ms)
+[ RUN      ] PolicyEngineTest.DenyGuests
+[2026-02-12 09:37:23.940] [info] [logging.hpp:135] [POLICY] identity=guest-123 resource=database://prod/users decision=DENY rule=deny-guests
+[       OK ] PolicyEngineTest.DenyGuests (0 ms)
+[ RUN      ] PolicyEngineTest.AllowAdmins
+[2026-02-12 09:37:23.940] [info] [logging.hpp:135] [POLICY] identity=admin-123 resource=database://prod/users decision=ALLOW rule=allow-admins
+[       OK ] PolicyEngineTest.AllowAdmins (0 ms)
+[ RUN      ] PolicyEngineTest.AllowUsersRead
+[2026-02-12 09:37:23.940] [info] [logging.hpp:135] [POLICY] identity=user-123 resource=database://prod/users decision=ALLOW rule=allow-users-read
+[2026-02-12 09:37:23.940] [info] [logging.hpp:135] [POLICY] identity=user-123 resource=database://prod/users decision=DENY rule=NO_MATCHING_RULE
+[       OK ] PolicyEngineTest.AllowUsersRead (0 ms)
+[ RUN      ] PolicyEngineTest.DenyOverridesAllow
+[2026-02-12 09:37:23.940] [info] [logging.hpp:135] [POLICY] identity=guest-user-123 resource=database://prod/users decision=DENY rule=deny-guests
+[       OK ] PolicyEngineTest.DenyOverridesAllow (0 ms)
+[ RUN      ] PolicyEngineTest.DefaultDeny
+[2026-02-12 09:37:23.940] [info] [logging.hpp:135] [POLICY] identity=unknown-123 resource=database://prod/users decision=DENY rule=NO_MATCHING_RULE
+[       OK ] PolicyEngineTest.DefaultDeny (0 ms)
+[ RUN      ] PolicyEngineTest.Statistics
+[2026-02-12 09:37:23.940] [info] [logging.hpp:135] [POLICY] identity=admin-123 resource=database://prod/users decision=ALLOW rule=allow-admins
+[2026-02-12 09:37:23.940] [info] [logging.hpp:135] [POLICY] identity=admin-123 resource=database://prod/users decision=ALLOW rule=allow-admins
+[       OK ] PolicyEngineTest.Statistics (0 ms)
+[ RUN      ] PolicyEngineTest.AddRemoveRules
+[       OK ] PolicyEngineTest.AddRemoveRules (0 ms)
+[----------] 9 tests from PolicyEngineTest (1 ms total)
+
+[----------] 7 tests from SecureBufferTest
+[ RUN      ] SecureBufferTest.Construction
+[       OK ] SecureBufferTest.Construction (0 ms)
+[ RUN      ] SecureBufferTest.ConstructionWithData
+[       OK ] SecureBufferTest.ConstructionWithData (0 ms)
+[ RUN      ] SecureBufferTest.MoveSemantics
+[       OK ] SecureBufferTest.MoveSemantics (0 ms)
+[ RUN      ] SecureBufferTest.Clear
+[       OK ] SecureBufferTest.Clear (0 ms)
+[ RUN      ] SecureBufferTest.Resize
+[       OK ] SecureBufferTest.Resize (0 ms)
+[ RUN      ] SecureBufferTest.ConstantTimeEquals
+[       OK ] SecureBufferTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureBufferTest.Append
+[       OK ] SecureBufferTest.Append (0 ms)
+[----------] 7 tests from SecureBufferTest (0 ms total)
+
+[----------] 10 tests from SecureStringTest
+[ RUN      ] SecureStringTest.Construction
+[       OK ] SecureStringTest.Construction (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromString
+[       OK ] SecureStringTest.ConstructionFromString (0 ms)
+[ RUN      ] SecureStringTest.ConstructionFromStringView
+[       OK ] SecureStringTest.ConstructionFromStringView (0 ms)
+[ RUN      ] SecureStringTest.MoveSemantics
+[       OK ] SecureStringTest.MoveSemantics (0 ms)
+[ RUN      ] SecureStringTest.Clear
+[       OK ] SecureStringTest.Clear (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEquals
+[       OK ] SecureStringTest.ConstantTimeEquals (0 ms)
+[ RUN      ] SecureStringTest.ConstantTimeEqualsCString
+[       OK ] SecureStringTest.ConstantTimeEqualsCString (0 ms)
+[ RUN      ] SecureStringTest.Indexing
+[       OK ] SecureStringTest.Indexing (0 ms)
+[ RUN      ] SecureStringTest.EmptyString
+[       OK ] SecureStringTest.EmptyString (0 ms)
+[ RUN      ] SecureStringTest.SpecialCharacters
+[       OK ] SecureStringTest.SpecialCharacters (0 ms)
+[----------] 10 tests from SecureStringTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 34 tests from 5 test suites ran. (1 ms total)
+[  PASSED  ] 34 tests.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"policy_test" end time: Feb 12 09:37 +07
+"policy_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Feb 12 09:37 +07

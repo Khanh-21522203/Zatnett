@@ -1,0 +1,14 @@
+# Target labels
+ spdlog-populate
+# Source files and their labels
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/CMakeFiles/spdlog-populate
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/CMakeFiles/spdlog-populate.rule
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/CMakeFiles/spdlog-populate-complete.rule
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/spdlog-populate-prefix/src/spdlog-populate-stamp/spdlog-populate-build.rule
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/spdlog-populate-prefix/src/spdlog-populate-stamp/spdlog-populate-configure.rule
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/spdlog-populate-prefix/src/spdlog-populate-stamp/spdlog-populate-download.rule
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/spdlog-populate-prefix/src/spdlog-populate-stamp/spdlog-populate-install.rule
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/spdlog-populate-prefix/src/spdlog-populate-stamp/spdlog-populate-mkdir.rule
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/spdlog-populate-prefix/src/spdlog-populate-stamp/spdlog-populate-patch.rule
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/spdlog-populate-prefix/src/spdlog-populate-stamp/spdlog-populate-test.rule
+/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-subbuild/spdlog-populate-prefix/src/spdlog-populate-stamp/spdlog-populate-update.rule
