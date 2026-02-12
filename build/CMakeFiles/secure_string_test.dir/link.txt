@@ -1,1 +1,0 @@
-/usr/bin/c++ -g CMakeFiles/secure_string_test.dir/tests/unit/secure_string_test.cpp.o -o secure_string_test  libzatnett_core.a lib/libgtest.a lib/libgtest_main.a _deps/spdlog-build/libspdlogd.a _deps/yaml_cpp-build/libyaml-cppd.a /usr/lib/x86_64-linux-gnu/libssl.so /usr/lib/x86_64-linux-gnu/libcrypto.so lib/libgtest.a 

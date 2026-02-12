@@ -102,6 +102,16 @@ add_library(zatnett_core STATIC
         src/gateway/session_enforcer.hpp
         src/gateway/backend_proxy.cpp
         src/gateway/backend_proxy.hpp
+
+        # Admin (Control Plane)
+        src/admin/cert_issuer.cpp
+        src/admin/cert_issuer.hpp
+        src/admin/health_check.cpp
+        src/admin/health_check.hpp
+        src/admin/admin_api.cpp
+        src/admin/admin_api.hpp
+        src/admin/graceful_shutdown.cpp
+        src/admin/graceful_shutdown.hpp
 )
 
 target_include_directories(zatnett_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)

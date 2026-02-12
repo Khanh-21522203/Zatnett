@@ -161,7 +161,7 @@ Result<void> BackendProxy::start_relay(session::Session* session) {
     return {};
 }
 
-void BackendProxy::stop_relay(const SessionId& session_id) {
+void BackendProxy::stop_relay(const SessionId& /*session_id*/) {
     // Find and remove session from tracking
     // Note: In a real implementation, we'd need to look up by session_id
     // For now, this is a placeholder

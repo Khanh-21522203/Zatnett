@@ -1,1 +1,0 @@
-/usr/bin/c++ -g CMakeFiles/zatnett_server.dir/src/main.cpp.o -o zatnett_server  libzatnett_core.a _deps/spdlog-build/libspdlogd.a _deps/yaml_cpp-build/libyaml-cppd.a /usr/lib/x86_64-linux-gnu/libssl.so /usr/lib/x86_64-linux-gnu/libcrypto.so 
