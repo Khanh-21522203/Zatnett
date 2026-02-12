@@ -83,6 +83,25 @@ add_library(zatnett_core STATIC
         # Config
         src/config/config_store.cpp
         src/config/config_store.hpp
+
+        # Session
+        src/session/types.hpp
+        src/session/session.cpp
+        src/session/session.hpp
+        src/session/session_store.cpp
+        src/session/session_store.hpp
+        src/session/wire_protocol.cpp
+        src/session/wire_protocol.hpp
+
+        # Gateway (Data Plane)
+        src/gateway/buffer_pool.cpp
+        src/gateway/buffer_pool.hpp
+        src/gateway/tunnel_listener.cpp
+        src/gateway/tunnel_listener.hpp
+        src/gateway/session_enforcer.cpp
+        src/gateway/session_enforcer.hpp
+        src/gateway/backend_proxy.cpp
+        src/gateway/backend_proxy.hpp
 )
 
 target_include_directories(zatnett_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)

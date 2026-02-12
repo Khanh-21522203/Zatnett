@@ -938,6 +938,102 @@ src/crypto/openssl_wrapper.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/crypto/openssl_wrapper.cpp.s
 .PHONY : src/crypto/openssl_wrapper.cpp.s
 
+src/gateway/backend_proxy.o: src/gateway/backend_proxy.cpp.o
+.PHONY : src/gateway/backend_proxy.o
+
+# target to build an object file
+src/gateway/backend_proxy.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o
+.PHONY : src/gateway/backend_proxy.cpp.o
+
+src/gateway/backend_proxy.i: src/gateway/backend_proxy.cpp.i
+.PHONY : src/gateway/backend_proxy.i
+
+# target to preprocess a source file
+src/gateway/backend_proxy.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.i
+.PHONY : src/gateway/backend_proxy.cpp.i
+
+src/gateway/backend_proxy.s: src/gateway/backend_proxy.cpp.s
+.PHONY : src/gateway/backend_proxy.s
+
+# target to generate assembly for a file
+src/gateway/backend_proxy.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.s
+.PHONY : src/gateway/backend_proxy.cpp.s
+
+src/gateway/buffer_pool.o: src/gateway/buffer_pool.cpp.o
+.PHONY : src/gateway/buffer_pool.o
+
+# target to build an object file
+src/gateway/buffer_pool.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o
+.PHONY : src/gateway/buffer_pool.cpp.o
+
+src/gateway/buffer_pool.i: src/gateway/buffer_pool.cpp.i
+.PHONY : src/gateway/buffer_pool.i
+
+# target to preprocess a source file
+src/gateway/buffer_pool.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.i
+.PHONY : src/gateway/buffer_pool.cpp.i
+
+src/gateway/buffer_pool.s: src/gateway/buffer_pool.cpp.s
+.PHONY : src/gateway/buffer_pool.s
+
+# target to generate assembly for a file
+src/gateway/buffer_pool.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.s
+.PHONY : src/gateway/buffer_pool.cpp.s
+
+src/gateway/session_enforcer.o: src/gateway/session_enforcer.cpp.o
+.PHONY : src/gateway/session_enforcer.o
+
+# target to build an object file
+src/gateway/session_enforcer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o
+.PHONY : src/gateway/session_enforcer.cpp.o
+
+src/gateway/session_enforcer.i: src/gateway/session_enforcer.cpp.i
+.PHONY : src/gateway/session_enforcer.i
+
+# target to preprocess a source file
+src/gateway/session_enforcer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.i
+.PHONY : src/gateway/session_enforcer.cpp.i
+
+src/gateway/session_enforcer.s: src/gateway/session_enforcer.cpp.s
+.PHONY : src/gateway/session_enforcer.s
+
+# target to generate assembly for a file
+src/gateway/session_enforcer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.s
+.PHONY : src/gateway/session_enforcer.cpp.s
+
+src/gateway/tunnel_listener.o: src/gateway/tunnel_listener.cpp.o
+.PHONY : src/gateway/tunnel_listener.o
+
+# target to build an object file
+src/gateway/tunnel_listener.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o
+.PHONY : src/gateway/tunnel_listener.cpp.o
+
+src/gateway/tunnel_listener.i: src/gateway/tunnel_listener.cpp.i
+.PHONY : src/gateway/tunnel_listener.i
+
+# target to preprocess a source file
+src/gateway/tunnel_listener.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.i
+.PHONY : src/gateway/tunnel_listener.cpp.i
+
+src/gateway/tunnel_listener.s: src/gateway/tunnel_listener.cpp.s
+.PHONY : src/gateway/tunnel_listener.s
+
+# target to generate assembly for a file
+src/gateway/tunnel_listener.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.s
+.PHONY : src/gateway/tunnel_listener.cpp.s
+
 src/identity/jwks_cache.o: src/identity/jwks_cache.cpp.o
 .PHONY : src/identity/jwks_cache.o
 
@@ -1057,6 +1153,78 @@ src/policy/types.s: src/policy/types.cpp.s
 src/policy/types.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/policy/types.cpp.s
 .PHONY : src/policy/types.cpp.s
+
+src/session/session.o: src/session/session.cpp.o
+.PHONY : src/session/session.o
+
+# target to build an object file
+src/session/session.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/session/session.cpp.o
+.PHONY : src/session/session.cpp.o
+
+src/session/session.i: src/session/session.cpp.i
+.PHONY : src/session/session.i
+
+# target to preprocess a source file
+src/session/session.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/session/session.cpp.i
+.PHONY : src/session/session.cpp.i
+
+src/session/session.s: src/session/session.cpp.s
+.PHONY : src/session/session.s
+
+# target to generate assembly for a file
+src/session/session.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/session/session.cpp.s
+.PHONY : src/session/session.cpp.s
+
+src/session/session_store.o: src/session/session_store.cpp.o
+.PHONY : src/session/session_store.o
+
+# target to build an object file
+src/session/session_store.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o
+.PHONY : src/session/session_store.cpp.o
+
+src/session/session_store.i: src/session/session_store.cpp.i
+.PHONY : src/session/session_store.i
+
+# target to preprocess a source file
+src/session/session_store.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.i
+.PHONY : src/session/session_store.cpp.i
+
+src/session/session_store.s: src/session/session_store.cpp.s
+.PHONY : src/session/session_store.s
+
+# target to generate assembly for a file
+src/session/session_store.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.s
+.PHONY : src/session/session_store.cpp.s
+
+src/session/wire_protocol.o: src/session/wire_protocol.cpp.o
+.PHONY : src/session/wire_protocol.o
+
+# target to build an object file
+src/session/wire_protocol.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o
+.PHONY : src/session/wire_protocol.cpp.o
+
+src/session/wire_protocol.i: src/session/wire_protocol.cpp.i
+.PHONY : src/session/wire_protocol.i
+
+# target to preprocess a source file
+src/session/wire_protocol.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.i
+.PHONY : src/session/wire_protocol.cpp.i
+
+src/session/wire_protocol.s: src/session/wire_protocol.cpp.s
+.PHONY : src/session/wire_protocol.s
+
+# target to generate assembly for a file
+src/session/wire_protocol.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.s
+.PHONY : src/session/wire_protocol.cpp.s
 
 tests/unit/crypto_test.o: tests/unit/crypto_test.cpp.o
 .PHONY : tests/unit/crypto_test.o
@@ -1297,6 +1465,18 @@ help:
 	@echo "... src/crypto/openssl_wrapper.o"
 	@echo "... src/crypto/openssl_wrapper.i"
 	@echo "... src/crypto/openssl_wrapper.s"
+	@echo "... src/gateway/backend_proxy.o"
+	@echo "... src/gateway/backend_proxy.i"
+	@echo "... src/gateway/backend_proxy.s"
+	@echo "... src/gateway/buffer_pool.o"
+	@echo "... src/gateway/buffer_pool.i"
+	@echo "... src/gateway/buffer_pool.s"
+	@echo "... src/gateway/session_enforcer.o"
+	@echo "... src/gateway/session_enforcer.i"
+	@echo "... src/gateway/session_enforcer.s"
+	@echo "... src/gateway/tunnel_listener.o"
+	@echo "... src/gateway/tunnel_listener.i"
+	@echo "... src/gateway/tunnel_listener.s"
 	@echo "... src/identity/jwks_cache.o"
 	@echo "... src/identity/jwks_cache.i"
 	@echo "... src/identity/jwks_cache.s"
@@ -1312,6 +1492,15 @@ help:
 	@echo "... src/policy/types.o"
 	@echo "... src/policy/types.i"
 	@echo "... src/policy/types.s"
+	@echo "... src/session/session.o"
+	@echo "... src/session/session.i"
+	@echo "... src/session/session.s"
+	@echo "... src/session/session_store.o"
+	@echo "... src/session/session_store.i"
+	@echo "... src/session/session_store.s"
+	@echo "... src/session/wire_protocol.o"
+	@echo "... src/session/wire_protocol.i"
+	@echo "... src/session/wire_protocol.s"
 	@echo "... tests/unit/crypto_test.o"
 	@echo "... tests/unit/crypto_test.i"
 	@echo "... tests/unit/crypto_test.s"

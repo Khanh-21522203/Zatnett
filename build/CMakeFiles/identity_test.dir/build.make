@@ -111,8 +111,8 @@ identity_test: CMakeFiles/identity_test.dir/build.make
 identity_test: libzatnett_core.a
 identity_test: lib/libgtest.a
 identity_test: lib/libgtest_main.a
-identity_test: _deps/spdlog-build/libspdlog.a
-identity_test: _deps/yaml_cpp-build/libyaml-cpp.a
+identity_test: _deps/spdlog-build/libspdlogd.a
+identity_test: _deps/yaml_cpp-build/libyaml-cppd.a
 identity_test: /usr/lib/x86_64-linux-gnu/libssl.so
 identity_test: /usr/lib/x86_64-linux-gnu/libcrypto.so
 identity_test: lib/libgtest.a

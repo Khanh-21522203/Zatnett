@@ -111,8 +111,8 @@ policy_test: CMakeFiles/policy_test.dir/build.make
 policy_test: libzatnett_core.a
 policy_test: lib/libgtest.a
 policy_test: lib/libgtest_main.a
-policy_test: _deps/spdlog-build/libspdlog.a
-policy_test: _deps/yaml_cpp-build/libyaml-cpp.a
+policy_test: _deps/spdlog-build/libspdlogd.a
+policy_test: _deps/yaml_cpp-build/libyaml-cppd.a
 policy_test: /usr/lib/x86_64-linux-gnu/libssl.so
 policy_test: /usr/lib/x86_64-linux-gnu/libcrypto.so
 policy_test: lib/libgtest.a

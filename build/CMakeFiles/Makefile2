@@ -253,12 +253,12 @@ CMakeFiles/zatnett_core.dir/all: _deps/spdlog-build/CMakeFiles/spdlog.dir/all
 CMakeFiles/zatnett_core.dir/all: _deps/yaml_cpp-build/CMakeFiles/yaml-cpp.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_core.dir/build.make CMakeFiles/zatnett_core.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=72,73,74,75,76,77,78,79,80,81,82,83 "Built target zatnett_core"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90 "Built target zatnett_core"
 .PHONY : CMakeFiles/zatnett_core.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/zatnett_core.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 52
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 59
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/zatnett_core.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 0
 .PHONY : CMakeFiles/zatnett_core.dir/rule
@@ -281,12 +281,12 @@ CMakeFiles/zatnett_server.dir/all: _deps/spdlog-build/CMakeFiles/spdlog.dir/all
 CMakeFiles/zatnett_server.dir/all: _deps/yaml_cpp-build/CMakeFiles/yaml-cpp.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_server.dir/build.make CMakeFiles/zatnett_server.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/zatnett_server.dir/build.make CMakeFiles/zatnett_server.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=84,85 "Built target zatnett_server"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=91,92 "Built target zatnett_server"
 .PHONY : CMakeFiles/zatnett_server.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/zatnett_server.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 54
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 61
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/zatnett_server.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 0
 .PHONY : CMakeFiles/zatnett_server.dir/rule
@@ -316,7 +316,7 @@ CMakeFiles/result_test.dir/all: _deps/googletest-build/googletest/CMakeFiles/gte
 
 # Build rule for subdir invocation for target.
 CMakeFiles/result_test.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 59
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 66
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/result_test.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 0
 .PHONY : CMakeFiles/result_test.dir/rule
@@ -346,7 +346,7 @@ CMakeFiles/error_test.dir/all: _deps/googletest-build/googletest/CMakeFiles/gtes
 
 # Build rule for subdir invocation for target.
 CMakeFiles/error_test.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 59
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 66
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/error_test.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 0
 .PHONY : CMakeFiles/error_test.dir/rule
@@ -376,7 +376,7 @@ CMakeFiles/secure_string_test.dir/all: _deps/googletest-build/googletest/CMakeFi
 
 # Build rule for subdir invocation for target.
 CMakeFiles/secure_string_test.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 58
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 65
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/secure_string_test.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 0
 .PHONY : CMakeFiles/secure_string_test.dir/rule
@@ -406,7 +406,7 @@ CMakeFiles/crypto_test.dir/all: _deps/googletest-build/googletest/CMakeFiles/gte
 
 # Build rule for subdir invocation for target.
 CMakeFiles/crypto_test.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 59
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 66
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/crypto_test.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 0
 .PHONY : CMakeFiles/crypto_test.dir/rule
@@ -436,7 +436,7 @@ CMakeFiles/identity_test.dir/all: _deps/googletest-build/googletest/CMakeFiles/g
 
 # Build rule for subdir invocation for target.
 CMakeFiles/identity_test.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 59
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 66
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/identity_test.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 0
 .PHONY : CMakeFiles/identity_test.dir/rule
@@ -466,7 +466,7 @@ CMakeFiles/policy_test.dir/all: _deps/googletest-build/googletest/CMakeFiles/gte
 
 # Build rule for subdir invocation for target.
 CMakeFiles/policy_test.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 59
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 66
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/policy_test.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles 0
 .PHONY : CMakeFiles/policy_test.dir/rule

@@ -6,5 +6,5 @@ CXX_DEFINES = -DSPDLOG_COMPILED_LIB
 
 CXX_INCLUDES = -I/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-src/include
 
-CXX_FLAGS = -O3 -DNDEBUG -std=c++23
+CXX_FLAGS = -g -std=c++23
 

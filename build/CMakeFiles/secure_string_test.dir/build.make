@@ -95,8 +95,8 @@ secure_string_test: CMakeFiles/secure_string_test.dir/build.make
 secure_string_test: libzatnett_core.a
 secure_string_test: lib/libgtest.a
 secure_string_test: lib/libgtest_main.a
-secure_string_test: _deps/spdlog-build/libspdlog.a
-secure_string_test: _deps/yaml_cpp-build/libyaml-cpp.a
+secure_string_test: _deps/spdlog-build/libspdlogd.a
+secure_string_test: _deps/yaml_cpp-build/libyaml-cppd.a
 secure_string_test: /usr/lib/x86_64-linux-gnu/libssl.so
 secure_string_test: /usr/lib/x86_64-linux-gnu/libcrypto.so
 secure_string_test: lib/libgtest.a

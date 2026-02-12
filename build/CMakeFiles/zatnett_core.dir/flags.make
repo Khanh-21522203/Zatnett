@@ -6,5 +6,5 @@ CXX_DEFINES = -DSPDLOG_COMPILED_LIB -DYAML_CPP_STATIC_DEFINE
 
 CXX_INCLUDES = -I/home/khanh.dao/Projects/SideProjects/Zatnett/src -I/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/spdlog-src/include -I/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/yaml_cpp-src/include -I/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/nlohmann_json-src/include
 
-CXX_FLAGS = -O3 -DNDEBUG -std=c++23 -Wall -Wextra -Wpedantic -Wno-deprecated-declarations
+CXX_FLAGS = -g -std=c++23 -Wall -Wextra -Wpedantic -Wno-deprecated-declarations
 

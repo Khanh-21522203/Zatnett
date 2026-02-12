@@ -111,8 +111,8 @@ error_test: CMakeFiles/error_test.dir/build.make
 error_test: libzatnett_core.a
 error_test: lib/libgtest.a
 error_test: lib/libgtest_main.a
-error_test: _deps/spdlog-build/libspdlog.a
-error_test: _deps/yaml_cpp-build/libyaml-cpp.a
+error_test: _deps/spdlog-build/libspdlogd.a
+error_test: _deps/yaml_cpp-build/libyaml-cppd.a
 error_test: /usr/lib/x86_64-linux-gnu/libssl.so
 error_test: /usr/lib/x86_64-linux-gnu/libcrypto.so
 error_test: lib/libgtest.a

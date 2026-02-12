@@ -6,5 +6,5 @@ CXX_DEFINES = -DYAML_CPP_STATIC_DEFINE
 
 CXX_INCLUDES = -I/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/yaml_cpp-src/include -I/home/khanh.dao/Projects/SideProjects/Zatnett/build/_deps/yaml_cpp-src/src
 
-CXX_FLAGS = -O3 -DNDEBUG -std=c++23 -fPIC
+CXX_FLAGS = -g -std=c++23 -fPIC
 

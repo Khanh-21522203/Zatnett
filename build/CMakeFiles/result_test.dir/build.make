@@ -111,8 +111,8 @@ result_test: CMakeFiles/result_test.dir/build.make
 result_test: libzatnett_core.a
 result_test: lib/libgtest.a
 result_test: lib/libgtest_main.a
-result_test: _deps/spdlog-build/libspdlog.a
-result_test: _deps/yaml_cpp-build/libyaml-cpp.a
+result_test: _deps/spdlog-build/libspdlogd.a
+result_test: _deps/yaml_cpp-build/libyaml-cppd.a
 result_test: /usr/lib/x86_64-linux-gnu/libssl.so
 result_test: /usr/lib/x86_64-linux-gnu/libcrypto.so
 result_test: lib/libgtest.a

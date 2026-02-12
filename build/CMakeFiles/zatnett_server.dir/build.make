@@ -93,8 +93,8 @@ zatnett_server_EXTERNAL_OBJECTS =
 zatnett_server: CMakeFiles/zatnett_server.dir/src/main.cpp.o
 zatnett_server: CMakeFiles/zatnett_server.dir/build.make
 zatnett_server: libzatnett_core.a
-zatnett_server: _deps/spdlog-build/libspdlog.a
-zatnett_server: _deps/yaml_cpp-build/libyaml-cpp.a
+zatnett_server: _deps/spdlog-build/libspdlogd.a
+zatnett_server: _deps/yaml_cpp-build/libyaml-cppd.a
 zatnett_server: /usr/lib/x86_64-linux-gnu/libssl.so
 zatnett_server: /usr/lib/x86_64-linux-gnu/libcrypto.so
 zatnett_server: CMakeFiles/zatnett_server.dir/link.txt

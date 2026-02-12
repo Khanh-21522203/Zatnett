@@ -223,6 +223,104 @@ CMakeFiles/zatnett_core.dir/src/config/config_store.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zatnett_core.dir/src/config/config_store.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/khanh.dao/Projects/SideProjects/Zatnett/src/config/config_store.cpp -o CMakeFiles/zatnett_core.dir/src/config/config_store.cpp.s
 
+CMakeFiles/zatnett_core.dir/src/session/session.cpp.o: CMakeFiles/zatnett_core.dir/flags.make
+CMakeFiles/zatnett_core.dir/src/session/session.cpp.o: /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/session.cpp
+CMakeFiles/zatnett_core.dir/src/session/session.cpp.o: CMakeFiles/zatnett_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/zatnett_core.dir/src/session/session.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zatnett_core.dir/src/session/session.cpp.o -MF CMakeFiles/zatnett_core.dir/src/session/session.cpp.o.d -o CMakeFiles/zatnett_core.dir/src/session/session.cpp.o -c /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/session.cpp
+
+CMakeFiles/zatnett_core.dir/src/session/session.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zatnett_core.dir/src/session/session.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/session.cpp > CMakeFiles/zatnett_core.dir/src/session/session.cpp.i
+
+CMakeFiles/zatnett_core.dir/src/session/session.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zatnett_core.dir/src/session/session.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/session.cpp -o CMakeFiles/zatnett_core.dir/src/session/session.cpp.s
+
+CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o: CMakeFiles/zatnett_core.dir/flags.make
+CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o: /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/session_store.cpp
+CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o: CMakeFiles/zatnett_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o -MF CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o.d -o CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o -c /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/session_store.cpp
+
+CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/session_store.cpp > CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.i
+
+CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/session_store.cpp -o CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.s
+
+CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o: CMakeFiles/zatnett_core.dir/flags.make
+CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o: /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/wire_protocol.cpp
+CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o: CMakeFiles/zatnett_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o -MF CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o.d -o CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o -c /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/wire_protocol.cpp
+
+CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/wire_protocol.cpp > CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.i
+
+CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/khanh.dao/Projects/SideProjects/Zatnett/src/session/wire_protocol.cpp -o CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.s
+
+CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o: CMakeFiles/zatnett_core.dir/flags.make
+CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o: /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/buffer_pool.cpp
+CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o: CMakeFiles/zatnett_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o -MF CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o.d -o CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o -c /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/buffer_pool.cpp
+
+CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/buffer_pool.cpp > CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.i
+
+CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/buffer_pool.cpp -o CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.s
+
+CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o: CMakeFiles/zatnett_core.dir/flags.make
+CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o: /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/tunnel_listener.cpp
+CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o: CMakeFiles/zatnett_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o -MF CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o.d -o CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o -c /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/tunnel_listener.cpp
+
+CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/tunnel_listener.cpp > CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.i
+
+CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/tunnel_listener.cpp -o CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.s
+
+CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o: CMakeFiles/zatnett_core.dir/flags.make
+CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o: /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/session_enforcer.cpp
+CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o: CMakeFiles/zatnett_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o -MF CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o.d -o CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o -c /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/session_enforcer.cpp
+
+CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/session_enforcer.cpp > CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.i
+
+CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/session_enforcer.cpp -o CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.s
+
+CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o: CMakeFiles/zatnett_core.dir/flags.make
+CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o: /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/backend_proxy.cpp
+CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o: CMakeFiles/zatnett_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o -MF CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o.d -o CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o -c /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/backend_proxy.cpp
+
+CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/backend_proxy.cpp > CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.i
+
+CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/khanh.dao/Projects/SideProjects/Zatnett/src/gateway/backend_proxy.cpp -o CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.s
+
 # Object files for target zatnett_core
 zatnett_core_OBJECTS = \
 "CMakeFiles/zatnett_core.dir/src/common/error.cpp.o" \
@@ -235,7 +333,14 @@ zatnett_core_OBJECTS = \
 "CMakeFiles/zatnett_core.dir/src/identity/validator.cpp.o" \
 "CMakeFiles/zatnett_core.dir/src/policy/types.cpp.o" \
 "CMakeFiles/zatnett_core.dir/src/policy/engine.cpp.o" \
-"CMakeFiles/zatnett_core.dir/src/config/config_store.cpp.o"
+"CMakeFiles/zatnett_core.dir/src/config/config_store.cpp.o" \
+"CMakeFiles/zatnett_core.dir/src/session/session.cpp.o" \
+"CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o" \
+"CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o" \
+"CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o" \
+"CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o" \
+"CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o" \
+"CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o"
 
 # External object files for target zatnett_core
 zatnett_core_EXTERNAL_OBJECTS =
@@ -251,9 +356,16 @@ libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/identity/validator.cpp.o
 libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/policy/types.cpp.o
 libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/policy/engine.cpp.o
 libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/config/config_store.cpp.o
+libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/session/session.cpp.o
+libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/session/session_store.cpp.o
+libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/session/wire_protocol.cpp.o
+libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/gateway/buffer_pool.cpp.o
+libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/gateway/tunnel_listener.cpp.o
+libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/gateway/session_enforcer.cpp.o
+libzatnett_core.a: CMakeFiles/zatnett_core.dir/src/gateway/backend_proxy.cpp.o
 libzatnett_core.a: CMakeFiles/zatnett_core.dir/build.make
 libzatnett_core.a: CMakeFiles/zatnett_core.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Linking CXX static library libzatnett_core.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/khanh.dao/Projects/SideProjects/Zatnett/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Linking CXX static library libzatnett_core.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/zatnett_core.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/zatnett_core.dir/link.txt --verbose=$(VERBOSE)
 

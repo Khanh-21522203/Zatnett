@@ -111,8 +111,8 @@ crypto_test: CMakeFiles/crypto_test.dir/build.make
 crypto_test: libzatnett_core.a
 crypto_test: lib/libgtest.a
 crypto_test: lib/libgtest_main.a
-crypto_test: _deps/spdlog-build/libspdlog.a
-crypto_test: _deps/yaml_cpp-build/libyaml-cpp.a
+crypto_test: _deps/spdlog-build/libspdlogd.a
+crypto_test: _deps/yaml_cpp-build/libyaml-cppd.a
 crypto_test: /usr/lib/x86_64-linux-gnu/libssl.so
 crypto_test: /usr/lib/x86_64-linux-gnu/libcrypto.so
 crypto_test: lib/libgtest.a
