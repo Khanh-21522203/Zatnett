@@ -1,0 +1,31 @@
+# Zatnett Client — Multi-stage Docker build
+# Per docker.md §1.3
+
+# Stage 1: Build
+FROM debian:bookworm-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    cmake g++ make pkg-config \
+    libssl-dev \
+    git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY . .
+RUN cmake -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_TESTS=OFF \
+    -DCMAKE_CXX_FLAGS="-O2 -DNDEBUG -fstack-protector-strong -D_FORTIFY_SOURCE=2" \
+    -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,relro,-z,now" \
+    && cmake --build build -j$(nproc)
+
+# Stage 2: Runtime
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libssl3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -r zatnett && useradd -r -g zatnett -s /sbin/nologin zatnett
+
+COPY --from=build /build/build/zatnett_server /usr/local/bin/zatnett-client
+
+USER zatnett
+ENTRYPOINT ["/usr/local/bin/zatnett-client"]

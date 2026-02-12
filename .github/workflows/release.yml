@@ -1,0 +1,88 @@
+# Zatnett Release — Full test suite, Package, Sign, Publish
+# Per cicd.md §5.1: Triggered on tag push (v*)
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write  # For cosign keyless signing
+
+jobs:
+  # ---- Full Test Suite ----
+  test:
+    name: Full Test Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libssl-dev pkg-config g++-13 lcov
+
+      - name: Build & Test
+        env:
+          CC: gcc-13
+          CXX: g++-13
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="-g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer --coverage" \
+            -DBUILD_TESTS=ON
+          cmake --build build -j$(nproc)
+          cd build && ctest --output-on-failure
+
+  # ---- Package & Publish (§2.7) ----
+  package:
+    name: Package & Publish
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+
+      - name: Build release Docker images
+        run: |
+          docker build -f docker/Dockerfile.gateway \
+            -t zatnett-gateway:${{ steps.version.outputs.VERSION }} \
+            -t zatnett-gateway:${{ github.sha }} \
+            -t zatnett-gateway:latest \
+            .
+          docker build -f docker/Dockerfile.client \
+            -t zatnett-client:${{ steps.version.outputs.VERSION }} \
+            -t zatnett-client:${{ github.sha }} \
+            -t zatnett-client:latest \
+            .
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign images (keyless)
+        run: |
+          cosign sign --yes zatnett-gateway:${{ steps.version.outputs.VERSION }} || echo "Signing skipped (no registry push)"
+          cosign sign --yes zatnett-client:${{ steps.version.outputs.VERSION }} || echo "Signing skipped (no registry push)"
+
+      - name: Generate SBOM
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          syft zatnett-gateway:${{ steps.version.outputs.VERSION }} -o spdx-json > sbom-gateway.spdx.json
+          syft zatnett-client:${{ steps.version.outputs.VERSION }} -o spdx-json > sbom-client.spdx.json
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            sbom-gateway.spdx.json
+            sbom-client.spdx.json
+          generate_release_notes: true

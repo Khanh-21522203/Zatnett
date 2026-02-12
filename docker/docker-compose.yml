@@ -1,0 +1,93 @@
+# Zatnett — Local Development Docker Compose
+# Per docker.md §3.1
+
+version: "3.9"
+
+services:
+  # OIDC Identity Provider
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8180
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./configs/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8180"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Zatnett Gateway
+  gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.gateway
+    ports:
+      - "8443:8443"   # Tunnel
+      - "8444:8444"   # Cert issuance
+      - "9443:9443"   # Admin API
+      - "9090:9090"   # Metrics
+      - "8080:8080"   # Health
+    environment:
+      ZATNETT_IDENTITY_OIDC_ISSUER: "http://keycloak:8180/realms/zatnett"
+      ZATNETT_IDENTITY_OIDC_CLIENT_ID: "zatnett-gateway"
+      ZATNETT_CA_KEY_PASSPHRASE: "dev-only-passphrase-do-not-use-in-production"
+    volumes:
+      - ./certs:/etc/zatnett/certs:ro
+      - ./configs/gateway-dev.yaml:/etc/zatnett/config/gateway.yaml:ro
+      - ./configs/policy-dev.yaml:/etc/zatnett/policy.yaml:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/zatnett-gateway", "--healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Backend echo service (for testing)
+  backend-echo:
+    image: alpine/socat:latest
+    command: TCP-LISTEN:9000,fork,reuseaddr EXEC:cat
+    expose:
+      - "9000"
+
+  # Backend HTTP service (for testing)
+  backend-http:
+    image: nginx:alpine
+    expose:
+      - "80"
+    volumes:
+      - ./configs/nginx-test.conf:/etc/nginx/conf.d/default.conf:ro
+
+  # Prometheus (metrics collection)
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - gateway
+
+  # Grafana (dashboards)
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./configs/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+
+networks:
+  default:
+    name: zatnett-dev
+    driver: bridge

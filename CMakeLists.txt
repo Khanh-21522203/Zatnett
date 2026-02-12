@@ -116,6 +116,8 @@ add_library(zatnett_core STATIC
         # Monitoring
         src/monitoring/prometheus_metrics.cpp
         src/monitoring/prometheus_metrics.hpp
+        src/monitoring/metrics_server.cpp
+        src/monitoring/metrics_server.hpp
 
         # Security
         src/security/security_types.hpp
@@ -152,7 +154,23 @@ add_executable(zatnett_server src/main.cpp)
 target_link_libraries(zatnett_server PRIVATE zatnett_core)
 
 # ============================================================================
-# Tests
+# Sanitizer / Coverage build options (per cicd.md §2.3)
+# ============================================================================
+option(ENABLE_ASAN "Enable AddressSanitizer + UBSan" OFF)
+option(ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
+
+if(ENABLE_ASAN)
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -g -O0)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
+if(ENABLE_COVERAGE)
+    add_compile_options(--coverage -fprofile-arcs -ftest-coverage)
+    add_link_options(--coverage)
+endif()
+
+# ============================================================================
+# Tests (per testing-strategy.md §3)
 # ============================================================================
 if(BUILD_TESTS)
     set(TEST_SOURCES
@@ -162,13 +180,36 @@ if(BUILD_TESTS)
             tests/unit/crypto_test.cpp
             tests/unit/identity_test.cpp
             tests/unit/policy_test.cpp
+            tests/unit/session_test.cpp
+            tests/unit/admin_test.cpp
+            tests/unit/metrics_test.cpp
     )
 
     foreach(TEST_FILE ${TEST_SOURCES})
         get_filename_component(TEST_NAME ${TEST_FILE} NAME_WE)
-        add_executable(${TEST_NAME} ${TEST_FILE}
-                tests/unit/secure_string_test.cpp)
+        add_executable(${TEST_NAME} ${TEST_FILE})
         target_link_libraries(${TEST_NAME} PRIVATE zatnett_core GTest::gtest GTest::gtest_main)
         add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
+    endforeach()
+endif()
+
+# ============================================================================
+# Fuzz targets (per testing-strategy.md §5.4, requires clang + libFuzzer)
+# ============================================================================
+option(BUILD_FUZZ "Build fuzz targets (requires clang with libFuzzer)" OFF)
+
+if(BUILD_FUZZ)
+    set(FUZZ_SOURCES
+            tests/fuzz/fuzz_json.cpp
+            tests/fuzz/fuzz_policy.cpp
+            tests/fuzz/fuzz_protocol.cpp
+    )
+
+    foreach(FUZZ_FILE ${FUZZ_SOURCES})
+        get_filename_component(FUZZ_NAME ${FUZZ_FILE} NAME_WE)
+        add_executable(${FUZZ_NAME} ${FUZZ_FILE})
+        target_link_libraries(${FUZZ_NAME} PRIVATE zatnett_core)
+        target_compile_options(${FUZZ_NAME} PRIVATE -fsanitize=fuzzer,address,undefined)
+        target_link_options(${FUZZ_NAME} PRIVATE -fsanitize=fuzzer,address,undefined)
     endforeach()
 endif()

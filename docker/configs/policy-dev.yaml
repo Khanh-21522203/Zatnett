@@ -1,0 +1,17 @@
+# Zatnett — Development Policy Rules
+# Per docker.md §3.1
+
+rules:
+  - id: allow-all-dev
+    decision: allow
+    description: "Allow all access in development"
+    priority: 100
+    subject:
+      groups: users
+
+  - id: deny-guests
+    decision: deny
+    description: "Deny guest access"
+    priority: 200
+    subject:
+      groups: guest

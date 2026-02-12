@@ -1,17 +1,17 @@
 #include "metrics_server.hpp"
+#include "prometheus_metrics.hpp"
+
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <cstring>
 #include <sstream>
-#include <atomic>
 
 namespace zatnett {
     namespace monitoring {
-        Result<std::unique_ptr<MetricsServer> > MetricsServer::create(
-            const MetricsConfig &config
-        ) {
+
+        Result<std::unique_ptr<MetricsServer>> MetricsServer::create(const MetricsConfig& config) {
             if (config.listen_address.empty() || config.port == 0) {
                 return std::unexpected(Error{
                     ErrorCode::InvalidArgument,
@@ -20,27 +20,13 @@ namespace zatnett {
                 });
             }
 
-            auto server = std::unique_ptr<MetricsServer>(
-                new MetricsServer(config)
-            );
-
-            auto socket_result = server->create_server_socket();
-            if (!socket_result.has_value()) {
-                return std::unexpected(socket_result.error());
-            }
-
-            server->server_fd_ = *socket_result;
-
-            ZATNETT_INFO("Metrics server socket created on {}:{}",
-                         config.listen_address, config.port);
-
+            auto server = std::unique_ptr<MetricsServer>(new MetricsServer(config));
             return server;
         }
 
-        MetricsServer::MetricsServer(const MetricsConfig &config)
+        MetricsServer::MetricsServer(const MetricsConfig& config)
             : config_(config)
-              , server_fd_(-1)
-              , running_(false) {
+        {
         }
 
         MetricsServer::~MetricsServer() {
@@ -48,15 +34,15 @@ namespace zatnett {
         }
 
         Result<void> MetricsServer::start() {
-            if (running_.exchange(true, std::memory_order_acquire)) {
-                return {}; // Already running
+            if (running_.exchange(true, std::memory_order_acq_rel)) {
+                return {};
             }
 
             auto socket_result = create_server_socket();
             if (!socket_result.has_value()) {
+                running_.store(false, std::memory_order_release);
                 return std::unexpected(socket_result.error());
             }
-
             server_fd_ = *socket_result;
 
             struct sockaddr_in addr{};
@@ -64,18 +50,21 @@ namespace zatnett {
             addr.sin_port = htons(config_.port);
             inet_pton(AF_INET, config_.listen_address.c_str(), &addr.sin_addr);
 
-            if (bind(server_fd_, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0) {
+            if (bind(server_fd_, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)) < 0) {
                 close(server_fd_);
+                server_fd_ = -1;
+                running_.store(false, std::memory_order_release);
                 return std::unexpected(Error{
                     ErrorCode::IOError,
-                    "Failed to bind to " + config_.listen_address + ":" +
-                    std::to_string(config_.port),
+                    "Failed to bind to " + config_.listen_address + ":" + std::to_string(config_.port),
                     "MetricsServer::start"
                 });
             }
 
             if (listen(server_fd_, 128) < 0) {
                 close(server_fd_);
+                server_fd_ = -1;
+                running_.store(false, std::memory_order_release);
                 return std::unexpected(Error{
                     ErrorCode::IOError,
                     "Failed to listen on socket",
@@ -85,15 +74,12 @@ namespace zatnett {
 
             accept_thread_ = std::thread(&MetricsServer::accept_loop, this);
 
-            running_.store(true, std::memory_order_release);
-
-            ZATNETT_INFO("Metrics server started on port {}", config_.port);
-
+            ZATNETT_INFO("Metrics server started on {}:{}", config_.listen_address, config_.port);
             return {};
         }
 
         void MetricsServer::stop() {
-            if (!running_.exchange(false, std::memory_order_acquire)) {
+            if (!running_.exchange(false, std::memory_order_acq_rel)) {
                 return;
             }
 
@@ -105,8 +91,6 @@ namespace zatnett {
                 close(server_fd_);
                 server_fd_ = -1;
             }
-
-            running_.store(false, std::memory_order_release);
 
             ZATNETT_INFO("Metrics server stopped");
         }
@@ -149,94 +133,69 @@ namespace zatnett {
                 timeout.tv_usec = 0;
 
                 int ret = select(server_fd_ + 1, &read_fds, nullptr, nullptr, &timeout);
+                if (ret <= 0) continue;
 
-                if (ret <= 0) {
-                    if (errno == EINTR) continue;
+                struct sockaddr_in client_addr{};
+                socklen_t client_len = sizeof(client_addr);
+                int client_fd = accept(server_fd_,
+                                       reinterpret_cast<struct sockaddr*>(&client_addr),
+                                       &client_len);
+                if (client_fd < 0) continue;
 
-                    struct sockaddr_in client_addr{};
-                    socklen_t client_len = sizeof(client_addr);
-
-                    int client_fd = accept(server_fd_,
-                                           reinterpret_cast<struct sockaddr *>(&client_addr),
-                                           &client_len);
-
-                    if (client_fd < 0) {
-                        // Rate limiting check would go here
-                        // For now, just accept
-                    } else {
-                        ZATNETT_DEBUG("Accept error: {}", std::strerror(errno));
-                    }
-                }
-
-                if (client_fd >= 0) {
-                    handle_request(client_fd);
-                }
+                handle_request(client_fd);
             }
         }
-    }
 
-    void MetricsServer::handle_request(int client_fd) {
-        scrape_requests_.fetch_add(1, std::memory_order_relaxed);
+        void MetricsServer::handle_request(int client_fd) {
+            scrape_requests_.fetch_add(1, std::memory_order_relaxed);
 
-        char buffer[4096];
-        ssize_t n = recv(client_fd, buffer, sizeof(buffer) - 1);
+            char buffer[4096];
+            ssize_t n = recv(client_fd, buffer, sizeof(buffer) - 1, 0);
 
-        if (n <= 0) {
-            if (errno != EAGAIN && errno != EWOULDBLOCK) {
-                errors_.fetch_add(1, std::memory_order_relaxed);
-                ZATNETT_LOG_ERROR("Recv error: {}", std::strerror(errno));
+            if (n <= 0) {
+                if (errno != EAGAIN && errno != EWOULDBLOCK) {
+                    errors_.fetch_add(1, std::memory_order_relaxed);
+                }
+                close(client_fd);
+                return;
             }
-            return;
+            buffer[n] = '\0';
+
+            // Parse request line
+            std::string method, path;
+            {
+                std::istringstream iss(std::string(buffer, static_cast<size_t>(n)));
+                iss >> method >> path;
+            }
+
+            if (method != "GET" || path != config_.metrics_path) {
+                send_http_response(client_fd, 404, "Not Found", "text/plain", "Not Found\n");
+                close(client_fd);
+                return;
+            }
+
+            // Delegate to MetricsRegistry for exposition data
+            std::string body = MetricsRegistry::instance().generate_exposition();
+            send_http_response(client_fd, 200, "OK",
+                               "text/plain; version=0.0.4; charset=utf-8", body);
+            close(client_fd);
         }
 
-        std::string request(buffer, n);
+        void MetricsServer::send_http_response(int fd, int status_code,
+                                                const std::string& status_text,
+                                                const std::string& content_type,
+                                                const std::string& body) {
+            std::ostringstream oss;
+            oss << "HTTP/1.1 " << status_code << " " << status_text << "\r\n";
+            oss << "Content-Type: " << content_type << "\r\n";
+            oss << "Content-Length: " << body.size() << "\r\n";
+            oss << "Connection: close\r\n";
+            oss << "\r\n";
+            oss << body;
 
-        // Simple HTTP response - metrics in Prometheus format
-        std::string response = generate_prometheus_metrics();
+            std::string response = oss.str();
+            send(fd, response.c_str(), response.size(), 0);
+        }
 
-        std::ostringstream oss;
-        oss << "HTTP/1.1 200 OK\r\n";
-        oss << "Content-Type: text/plain\r\n";
-        oss << "Content-Length: " << response.size() << "\r\n";
-        oss << "\r\n";
-        oss << response;
-
-        std::string response_str = oss.str();
-
-        send(client_fd, response_str.c_str(), response_str.size(), 0);
-
-        ZATNETT_DEBUG("Sent metrics response: {} bytes", response_str.size());
-    }
-
-    std::string MetricsServer::generate_prometheus_metrics() {
-        std::ostringstream oss;
-
-        // TODO: Add actual metrics
-        // Placeholder for now - just returns basic Prometheus format
-        oss << "# HELP: zatnett_gateway_build_info\n";
-        oss << "# TYPE: zatnett_gateway_version\n";
-        oss << "# zatnett_gateway_version_info{version=\"0.1.0\"}\n";
-        oss << "# TYPE: zatnett_gateway_version_info{version=\"0.1.0\"}\n";
-        oss << "# HELP: zatnett_gateway_sessions_active 42\n";
-        oss << "# TYPE: zatnett_gateway_sessions_active{version=\"0.1.0\"}\n";
-        oss << "# METRIC: zatnett_gateway_sessions_active 42\n";
-
-        return oss.str();
-    }
-
-    void MetricsServer::send_http_response(int fd, int status_code,
-                                           const std::string &status_text,
-                                           const std::string & /*content_type*/,
-                                           const std::string &body) {
-        std::ostringstream oss;
-        oss << "HTTP/1.1 " << status_code << " " << status_text << "\r\n";
-        oss << "Content-Type: text/plain\r\n";
-        oss << "Content-Length: " << body.size() << "\r\n";
-        oss << "\r\n";
-        oss << body;
-
-        std::string response = oss.str();
-        send(fd, response.c_str(), response.size(), 0);
-    }
-} // namespace monitoring
+    } // namespace monitoring
 } // namespace zatnett

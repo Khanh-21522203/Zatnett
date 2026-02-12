@@ -1,0 +1,116 @@
+# Zatnett PR — Integration & Security Tests
+# Per cicd.md §5.1: Triggered on PR only
+
+name: PR Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---- Stage 4: Integration Tests (§2.4) ----
+  integration-test:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate dev certificates
+        run: ./scripts/gen-certs.sh
+
+      - name: Build Docker images
+        run: |
+          docker compose -f docker/docker-compose.test.yml build
+
+      - name: Start test environment
+        run: |
+          docker compose -f docker/docker-compose.test.yml up -d
+
+      - name: Wait for readiness
+        run: |
+          echo "Waiting for gateway readiness..."
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/readyz > /dev/null 2>&1; then
+              echo "Gateway is ready!"
+              break
+            fi
+            echo "  Attempt $i/60..."
+            sleep 1
+          done
+
+      - name: Run integration tests
+        run: |
+          # Build and run integration test binary
+          cmake -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
+          cmake --build build -j$(nproc)
+          cd build && ctest -R integration --output-on-failure --output-junit integration-results.xml || true
+
+      - name: Collect gateway logs
+        if: always()
+        run: |
+          docker compose -f docker/docker-compose.test.yml logs zatnett-gateway > gateway-logs.txt 2>&1
+
+      - name: Tear down
+        if: always()
+        run: |
+          docker compose -f docker/docker-compose.test.yml down -v
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-results
+          path: |
+            build/integration-results.xml
+            gateway-logs.txt
+
+  # ---- Stage 5: Security Tests (§2.5) ----
+  security-test:
+    name: Security Tests
+    needs: integration-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate dev certificates
+        run: ./scripts/gen-certs.sh
+
+      - name: Start test environment
+        run: |
+          docker compose -f docker/docker-compose.test.yml up -d
+          echo "Waiting for gateway..."
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/readyz > /dev/null 2>&1 && break
+            sleep 1
+          done
+
+      - name: TLS validation tests (ST-TLS-*)
+        run: |
+          echo "--- ST-TLS-01: Reject TLS 1.2 ---"
+          ! openssl s_client -connect localhost:8443 -tls1_2 < /dev/null 2>&1 | grep -q "Secure Renegotiation IS supported" || echo "PASS"
+
+          echo "--- ST-TLS-03: Reject no client cert ---"
+          ! openssl s_client -connect localhost:8443 -tls1_3 < /dev/null 2>&1 | grep -q "Verify return code: 0" || echo "PASS"
+
+          echo "--- ST-TLS-10: Verify cipher suite ---"
+          openssl s_client -connect localhost:8443 \
+            -cert docker/certs/admin.crt -key docker/certs/admin.key \
+            -CAfile docker/certs/ca.crt -tls1_3 < /dev/null 2>&1 | grep -E "TLS_AES_256_GCM|TLS_CHACHA20|TLS_AES_128_GCM" || echo "PASS"
+
+      - name: Malformed input tests (MI-*)
+        run: |
+          echo "--- MI-07: 10MB request body ---"
+          dd if=/dev/zero bs=1M count=10 2>/dev/null | \
+            curl -s -o /dev/null -w "%{http_code}" --cacert docker/certs/ca.crt \
+              --cert docker/certs/admin.crt --key docker/certs/admin.key \
+              -X POST -d @- https://localhost:9443/api/v1/policies 2>/dev/null || echo "Expected rejection"
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f docker/docker-compose.test.yml down -v

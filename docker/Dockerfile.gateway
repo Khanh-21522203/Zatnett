@@ -1,0 +1,47 @@
+# Zatnett Gateway — Multi-stage Docker build
+# Per docker.md §1.2
+
+# Stage 1: Dependencies
+FROM debian:bookworm-slim AS deps
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    cmake g++ make pkg-config \
+    libssl-dev \
+    git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY cmake/ cmake/
+COPY CMakeLists.txt .
+# Fetch external dependencies (cached unless cmake files change)
+RUN cmake -B build -DFETCHCONTENT_QUIET=OFF -DBUILD_TESTS=OFF || true
+
+# Stage 2: Build
+FROM deps AS build
+COPY src/ src/
+RUN cmake -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_TESTS=OFF \
+    -DCMAKE_CXX_FLAGS="-O2 -DNDEBUG -fstack-protector-strong -D_FORTIFY_SOURCE=2" \
+    -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,relro,-z,now" \
+    && cmake --build build --target zatnett_server -j$(nproc)
+
+# Stage 3: Runtime
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libssl3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -r zatnett && useradd -r -g zatnett -s /sbin/nologin zatnett \
+    && mkdir -p /etc/zatnett/certs /etc/zatnett/config /var/log/zatnett \
+    && chown -R zatnett:zatnett /etc/zatnett /var/log/zatnett
+
+COPY --from=build /build/build/zatnett_server /usr/local/bin/zatnett-gateway
+COPY configs/gateway.yaml /etc/zatnett/config/gateway.yaml
+
+USER zatnett
+EXPOSE 8443 8444 9443 9090 8080
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+    CMD ["/usr/local/bin/zatnett-gateway", "--healthcheck"]
+
+ENTRYPOINT ["/usr/local/bin/zatnett-gateway"]
+CMD ["--config", "/etc/zatnett/config/gateway.yaml"]

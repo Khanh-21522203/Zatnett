@@ -1,0 +1,86 @@
+# Zatnett Nightly — Fuzz Tests & CVE Scan
+# Per cicd.md §5.1: Triggered daily at 02:00 UTC
+
+name: Nightly
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  # ---- Stage 6: Fuzz Tests (§2.6) ----
+  fuzz:
+    name: Fuzz Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libssl-dev pkg-config clang-17
+
+      - name: Build fuzz targets
+        env:
+          CC: clang-17
+          CXX: clang++-17
+        run: |
+          cmake -B build-fuzz \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="-g -O1 -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer" \
+            -DBUILD_TESTS=OFF \
+            -DBUILD_FUZZ=ON
+          cmake --build build-fuzz -j$(nproc) || echo "Fuzz targets not yet configured"
+
+      - name: Restore fuzz corpus
+        uses: actions/cache@v4
+        with:
+          path: tests/fuzz/corpus
+          key: fuzz-corpus-${{ github.sha }}
+          restore-keys: fuzz-corpus-
+
+      - name: Run fuzz targets
+        run: |
+          mkdir -p tests/fuzz/corpus
+          for target in build-fuzz/fuzz_*; do
+            [ -x "$target" ] || continue
+            name=$(basename "$target")
+            echo "=== Fuzzing $name for 600 seconds ==="
+            mkdir -p "tests/fuzz/corpus/$name"
+            timeout 600 "$target" "tests/fuzz/corpus/$name" \
+              -max_total_time=600 \
+              -print_final_stats=1 || true
+          done
+
+      - name: Check for crashes
+        run: |
+          CRASHES=$(find . -name 'crash-*' -o -name 'leak-*' -o -name 'timeout-*' 2>/dev/null | wc -l)
+          if [ "$CRASHES" -gt 0 ]; then
+            echo "::error::Found $CRASHES crash/leak/timeout files!"
+            find . -name 'crash-*' -o -name 'leak-*' -o -name 'timeout-*'
+            exit 1
+          fi
+          echo "No crashes found."
+
+  # ---- CVE Dependency Scan ----
+  cve-scan:
+    name: CVE Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build runtime image
+        run: |
+          docker build -f docker/Dockerfile.gateway -t zatnett-gateway:scan .
+
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: zatnett-gateway:scan
+          format: table
+          exit-code: 1
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true

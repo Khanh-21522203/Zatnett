@@ -1,0 +1,168 @@
+# Zatnett CI — Lint, Build, Unit Test
+# Per cicd.md §5.1: Triggered on push to any branch and PRs
+
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---- Stage 1: Lint & Format (§2.1) ----
+  lint:
+    name: Lint & Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang-format and clang-tidy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format-17 clang-tidy-17
+
+      - name: Check clang-format
+        run: |
+          find src/ tests/ -name '*.cpp' -o -name '*.hpp' | \
+            xargs clang-format-17 --dry-run --Werror
+
+      - name: Check YAML lint
+        run: |
+          pip install yamllint
+          yamllint --strict configs/
+
+      - name: Conventional Commits check
+        if: github.event_name == 'pull_request'
+        run: |
+          COMMIT_MSG=$(git log --format=%s -1 ${{ github.event.pull_request.head.sha }})
+          echo "Commit: $COMMIT_MSG"
+          echo "$COMMIT_MSG" | grep -qE '^(feat|fix|security|docs|test|ci|refactor|chore|perf)(\(.+\))?!?:' \
+            || (echo "ERROR: Commit message does not follow Conventional Commits" && exit 1)
+
+  # ---- Stage 2: Build (§2.2) ----
+  build:
+    name: Build (${{ matrix.compiler }}, ${{ matrix.build_type }})
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            cc: gcc-13
+            cxx: g++-13
+            build_type: Release
+            cmake_flags: "-O2 -DNDEBUG -Wall -Wextra -Werror -fstack-protector-strong -D_FORTIFY_SOURCE=2"
+          - compiler: gcc-asan
+            cc: gcc-13
+            cxx: g++-13
+            build_type: Debug
+            cmake_flags: "-g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer"
+          - compiler: clang
+            cc: clang-17
+            cxx: clang++-17
+            build_type: Release
+            cmake_flags: "-O2 -DNDEBUG -Wall -Wextra -Werror -fstack-protector-strong"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libssl-dev pkg-config ${{ matrix.cc }} ${{ matrix.cxx || '' }}
+
+      - name: Cache CMake dependencies
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: deps-${{ matrix.compiler }}-${{ hashFiles('CMakeLists.txt') }}
+          restore-keys: deps-${{ matrix.compiler }}-
+
+      - name: Configure
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DCMAKE_CXX_FLAGS="${{ matrix.cmake_flags }}" \
+            -DBUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build -j$(nproc)
+
+      - name: Upload build artifacts
+        if: matrix.compiler == 'gcc-asan'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-asan
+          path: build/
+          retention-days: 1
+
+  # ---- Stage 3: Unit Tests (§2.3) ----
+  unit-test:
+    name: Unit Tests
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libssl-dev pkg-config g++-13 lcov
+
+      - name: Cache CMake dependencies
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: deps-gcc-asan-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Configure & Build (ASan+UBSan)
+        env:
+          CC: gcc-13
+          CXX: g++-13
+          ASAN_OPTIONS: detect_leaks=1:detect_stack_use_after_return=1:check_initialization_order=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="-g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer --coverage" \
+            -DBUILD_TESTS=ON
+          cmake --build build -j$(nproc)
+
+      - name: Run unit tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:detect_stack_use_after_return=1:check_initialization_order=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          cd build
+          ctest --output-on-failure --output-junit test-results.xml
+
+      - name: Collect coverage
+        run: |
+          lcov --capture --directory build --output-file coverage.info --ignore-errors mismatch
+          lcov --remove coverage.info '/usr/*' '*/build/_deps/*' '*/tests/*' --output-file coverage.info
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: build/test-results.xml
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.info

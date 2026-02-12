@@ -8,6 +8,8 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <atomic>
+#include <nlohmann/json.hpp>
 
 namespace zatnett {
     /**
@@ -102,231 +104,352 @@ namespace zatnett {
     SPDLOG_LOGGER_CALL(spdlog::get(module), spdlog::level::level, __VA_ARGS__)
 
     // ============================================================================
-    // Structured logging helpers
+    // Structured logging helpers — per observability.md §2
+    //
+    // All structured events are emitted as JSON with:
+    //   component, event, message, fields, seq
+    // The spdlog JSON pattern adds timestamp, level, thread.
     // ============================================================================
 
     namespace log {
+
         /**
- * @brief Log authentication event
- */
-        inline void auth_event(const std::string &event, const std::string &identity = "") {
-            if (identity.empty()) {
-                ZATNETT_INFO("[AUTH] {}", event);
-            } else {
-                ZATNETT_INFO("[AUTH] {} identity={}", event, identity);
-            }
+         * @brief Global monotonic sequence counter for log ordering.
+         *        Gaps indicate dropped logs.
+         */
+        inline std::atomic<uint64_t>& seq_counter() {
+            static std::atomic<uint64_t> counter{0};
+            return counter;
         }
 
         /**
- * @brief Log policy decision
- */
-        inline void policy_decision(
-            const std::string &identity,
-            const std::string &resource,
-            const std::string &decision,
-            const std::string &rule_id = ""
+         * @brief Emit a structured log event as a single JSON line.
+         *
+         * The spdlog pattern already wraps with timestamp/level/thread.
+         * This function builds the inner structured payload.
+         */
+        inline std::string structured(
+            const std::string& component,
+            const std::string& event,
+            const std::string& message,
+            const nlohmann::json& fields = nlohmann::json::object()
         ) {
-            if (rule_id.empty()) {
-                ZATNETT_INFO("[POLICY] identity={} resource={} decision={}",
-                             identity, resource, decision);
-            } else {
-                ZATNETT_INFO("[POLICY] identity={} resource={} decision={} rule={}",
-                             identity, resource, decision, rule_id);
-            }
+            nlohmann::json j;
+            j["component"] = component;
+            j["event"] = event;
+            j["message"] = message;
+            j["seq"] = seq_counter().fetch_add(1, std::memory_order_relaxed);
+            j["fields"] = fields;
+            return j.dump();
         }
 
-        /**
- * @brief Log session event
- */
-        inline void session_event(
-            const std::string &event,
-            const std::string &session_id,
-            const std::string &details = ""
-        ) {
-            if (details.empty()) {
-                ZATNETT_INFO("[SESSION] {} session={}", event, session_id);
-            } else {
-                ZATNETT_INFO("[SESSION] {} session={} {}", event, session_id, details);
-            }
-        }
+        // ---- Authentication Events (§2.3) ----
 
-        /**
- * @brief Log certificate event
- */
-        inline void cert_event(
-            const std::string &event,
-            const std::string &serial,
-            const std::string &identity = ""
-        ) {
-            if (identity.empty()) {
-                ZATNETT_INFO("[CERT] {} serial={}", event, serial);
-            } else {
-                ZATNETT_INFO("[CERT] {} serial={} identity={}", event, serial, identity);
-            }
-        }
-
-        /**
- * @brief Log tunnel event
- */
-        inline void tunnel_event(
-            const std::string &event,
-            const std::string &session_id,
-            const std::string &client_ip = ""
-        ) {
-            if (client_ip.empty()) {
-                ZATNETT_INFO("[TUNNEL] {} session={}", event, session_id);
-            } else {
-                ZATNETT_INFO("[TUNNEL] {} session={} client={}", event, session_id, client_ip);
-            }
-        }
-
-        /**
- * @brief Log configuration change
- */
-        inline void config_change(const std::string &section, const std::string &details = "") {
-            if (details.empty()) {
-                ZATNETT_INFO("[CONFIG] Reloaded section: {}", section);
-            } else {
-                ZATNETT_INFO("[CONFIG] Reloaded section: {} - {}", section, details);
-            }
-        }
-
-        /**
- * @brief Log performance metric
- */
-        template<typename T>
-        inline void metric(const std::string &name, T value, const std::string &unit = "") {
-            if (unit.empty()) {
-                ZATNETT_DEBUG("[METRIC] {}={}", name, value);
-            } else {
-                ZATNETT_DEBUG("[METRIC] {}={} {}", name, value, unit);
-            }
-        }
-
-        // ============================================================================
-        // Security event logging (per security-design.md §7.2)
-        // ============================================================================
-
-        /**
- * @brief Log security event
- */
-        inline void security_event(
-            const std::string &event_type,
-            const std::string &source_ip,
-            const std::string &details,
-            const std::string &severity = "info",
-            const std::string &identity_id = "",
-            const std::string &session_id = ""
-        ) {
-            if (identity_id.empty() && session_id.empty()) {
-                ZATNETT_INFO("[SECURITY] type={} ip={} severity={} details={}",
-                             event_type, source_ip, severity, details);
-            } else if (session_id.empty()) {
-                ZATNETT_INFO("[SECURITY] type={} ip={} identity={} severity={} details={}",
-                             event_type, source_ip, identity_id, severity, details);
-            } else {
-                ZATNETT_INFO("[SECURITY] type={} ip={} identity={} session={} severity={} details={}",
-                             event_type, source_ip, identity_id, session_id, severity, details);
-            }
-        }
-
-        /**
- * @brief Log authentication success
- */
         inline void auth_success(
-            const std::string &identity_id,
-            const std::string &source_ip,
-            const std::string &method = "certificate"
+            const std::string& identity,
+            const std::string& email,
+            const std::string& source_ip,
+            const std::string& cert_serial = ""
         ) {
-            security_event("auth_success", source_ip,
-                           "Authentication successful via " + method,
-                           "info", identity_id);
+            ZATNETT_INFO("{}", structured("identity", "auth_success",
+                "User authenticated successfully",
+                {{"identity", identity}, {"email", email},
+                 {"source_ip", source_ip}, {"cert_serial", cert_serial}}));
         }
 
-        /**
- * @brief Log authentication failure
- */
         inline void auth_failure(
-            const std::string &source_ip,
-            const std::string &reason,
-            const std::string &identity_id = ""
+            const std::string& reason,
+            const std::string& source_ip,
+            const std::string& identity = ""
         ) {
-            security_event("auth_failure", source_ip,
-                           "Authentication failed: " + reason,
-                           "warning", identity_id);
+            ZATNETT_WARN("{}", structured("identity", "auth_failure",
+                "Authentication failed: " + reason,
+                {{"reason", reason}, {"source_ip", source_ip},
+                 {"identity", identity}}));
         }
 
-        /**
- * @brief Log rate limit event
- */
-        inline void rate_limit(
-            const std::string &source_ip,
-            const std::string &endpoint,
-            uint64_t count,
-            uint64_t limit
+        inline void auth_rate_limited(
+            const std::string& source_ip,
+            uint64_t attempt_count,
+            const std::string& block_until = ""
         ) {
-            ZATNETT_WARN("[SECURITY] type=rate_limited ip={} endpoint={} count={} limit={}",
-                         source_ip, endpoint, count, limit);
+            ZATNETT_WARN("{}", structured("identity", "auth_rate_limited",
+                "Source IP exceeded auth rate limit",
+                {{"source_ip", source_ip}, {"attempt_count", attempt_count},
+                 {"block_until", block_until}}));
         }
 
-        /**
- * @brief Log abuse detection event
- */
+        // ---- Policy Events (§2.3) ----
+
+        inline void policy_evaluation(
+            const std::string& identity,
+            const std::string& target,
+            const std::string& decision,
+            const std::string& rule_id = "",
+            const std::string& reason = "",
+            double eval_ms = 0.0
+        ) {
+            ZATNETT_INFO("{}", structured("policy", "policy_evaluation",
+                "Policy evaluated",
+                {{"identity", identity}, {"target", target}, {"decision", decision},
+                 {"rule_id", rule_id}, {"reason", reason}, {"eval_ms", eval_ms}}));
+        }
+
+        inline void policy_rule_created(
+            const std::string& rule_id,
+            const std::string& admin_identity,
+            const std::string& rule_summary = ""
+        ) {
+            ZATNETT_INFO("{}", structured("policy", "policy_rule_created",
+                "New policy rule created via Admin API",
+                {{"rule_id", rule_id}, {"admin_identity", admin_identity},
+                 {"rule_summary", rule_summary}}));
+        }
+
+        inline void policy_rule_updated(
+            const std::string& rule_id,
+            const std::string& admin_identity,
+            const std::string& changes = ""
+        ) {
+            ZATNETT_INFO("{}", structured("policy", "policy_rule_updated",
+                "Policy rule updated via Admin API",
+                {{"rule_id", rule_id}, {"admin_identity", admin_identity},
+                 {"changes", changes}}));
+        }
+
+        inline void policy_rule_deleted(
+            const std::string& rule_id,
+            const std::string& admin_identity
+        ) {
+            ZATNETT_WARN("{}", structured("policy", "policy_rule_deleted",
+                "Policy rule deleted via Admin API",
+                {{"rule_id", rule_id}, {"admin_identity", admin_identity}}));
+        }
+
+        inline void policy_reloaded(uint64_t rule_count, const std::string& source) {
+            ZATNETT_INFO("{}", structured("policy", "policy_reloaded",
+                "Policy reloaded",
+                {{"rule_count", rule_count}, {"source", source}}));
+        }
+
+        // ---- Session Events (§2.3) ----
+
+        inline void session_created(
+            const std::string& session_id,
+            const std::string& identity,
+            const std::string& target,
+            const std::string& rule_id,
+            const std::string& source_ip
+        ) {
+            ZATNETT_INFO("{}", structured("session", "session_created",
+                "New session established",
+                {{"session_id", session_id}, {"identity", identity},
+                 {"target", target}, {"rule_id", rule_id}, {"source_ip", source_ip}}));
+        }
+
+        inline void session_terminated(
+            const std::string& session_id,
+            const std::string& identity,
+            const std::string& target,
+            const std::string& reason,
+            double duration_s = 0.0,
+            uint64_t bytes_sent = 0,
+            uint64_t bytes_received = 0
+        ) {
+            ZATNETT_INFO("{}", structured("session", "session_terminated",
+                "Session ended",
+                {{"session_id", session_id}, {"identity", identity}, {"target", target},
+                 {"reason", reason}, {"duration_s", duration_s},
+                 {"bytes_sent", bytes_sent}, {"bytes_received", bytes_received}}));
+        }
+
+        inline void session_revalidated(const std::string& session_id, const std::string& identity) {
+            ZATNETT_DEBUG("{}", structured("session", "session_revalidated",
+                "Session passed revalidation check",
+                {{"session_id", session_id}, {"identity", identity}}));
+        }
+
+        inline void session_revalidation_failed(
+            const std::string& session_id,
+            const std::string& identity,
+            const std::string& reason
+        ) {
+            ZATNETT_WARN("{}", structured("session", "session_revalidation_failed",
+                "Session failed revalidation",
+                {{"session_id", session_id}, {"identity", identity}, {"reason", reason}}));
+        }
+
+        // ---- Certificate Events (§2.3) ----
+
+        inline void cert_issued(
+            const std::string& serial,
+            const std::string& identity,
+            uint64_t validity_seconds,
+            const std::string& san = ""
+        ) {
+            ZATNETT_INFO("{}", structured("crypto", "cert_issued",
+                "Client certificate issued",
+                {{"serial", serial}, {"identity", identity},
+                 {"validity_seconds", validity_seconds}, {"san", san}}));
+        }
+
+        inline void cert_revoked(
+            const std::string& serial,
+            const std::string& identity,
+            const std::string& reason,
+            const std::string& admin_identity = ""
+        ) {
+            ZATNETT_WARN("{}", structured("crypto", "cert_revoked",
+                "Certificate revoked",
+                {{"serial", serial}, {"identity", identity},
+                 {"reason", reason}, {"admin_identity", admin_identity}}));
+        }
+
+        inline void cert_rotated(
+            const std::string& type,
+            const std::string& old_serial,
+            const std::string& new_serial,
+            const std::string& new_expiry
+        ) {
+            ZATNETT_INFO("{}", structured("crypto", "cert_rotated",
+                "Certificate automatically rotated",
+                {{"type", type}, {"old_serial", old_serial},
+                 {"new_serial", new_serial}, {"new_expiry", new_expiry}}));
+        }
+
+        inline void cert_expiry_warning(
+            const std::string& type,
+            const std::string& serial,
+            uint64_t expires_in_seconds
+        ) {
+            ZATNETT_WARN("{}", structured("crypto", "cert_expiry_warning",
+                "Certificate approaching expiry",
+                {{"type", type}, {"serial", serial},
+                 {"expires_in_seconds", expires_in_seconds}}));
+        }
+
+        // ---- System Events (§2.3) ----
+
+        inline void gateway_started(
+            const std::string& version,
+            const std::string& config_hash,
+            const std::string& listen_ports
+        ) {
+            ZATNETT_INFO("{}", structured("config", "gateway_started",
+                "Gateway process started",
+                {{"version", version}, {"config_hash", config_hash},
+                 {"listen_ports", listen_ports}}));
+        }
+
+        inline void gateway_shutdown(
+            const std::string& reason,
+            uint64_t active_sessions,
+            uint64_t drain_duration_ms
+        ) {
+            ZATNETT_INFO("{}", structured("config", "gateway_shutdown",
+                "Gateway shutting down",
+                {{"reason", reason}, {"active_sessions", active_sessions},
+                 {"drain_duration_ms", drain_duration_ms}}));
+        }
+
+        inline void config_reloaded(const std::string& changed_sections) {
+            ZATNETT_INFO("{}", structured("config", "config_reloaded",
+                "Configuration reloaded",
+                {{"changed_sections", changed_sections}}));
+        }
+
+        inline void config_reload_failed(const std::string& reason, const std::string& section) {
+            ZATNETT_LOG_ERROR("{}", structured("config", "config_reload_failed",
+                "Configuration reload failed",
+                {{"reason", reason}, {"section", section}}));
+        }
+
+        inline void rate_limited(
+            const std::string& source_ip,
+            const std::string& endpoint,
+            uint64_t count
+        ) {
+            ZATNETT_WARN("{}", structured("admin", "rate_limited",
+                "Rate limit triggered",
+                {{"source_ip", source_ip}, {"endpoint", endpoint}, {"count", count}}));
+        }
+
+        inline void resource_warning(
+            const std::string& resource,
+            double current,
+            double threshold,
+            double limit
+        ) {
+            ZATNETT_WARN("{}", structured("config", "resource_warning",
+                "Resource approaching limit",
+                {{"resource", resource}, {"current", current},
+                 {"threshold", threshold}, {"limit", limit}}));
+        }
+
+        // ---- Backward-compatible wrappers ----
+
+        inline void policy_decision(
+            const std::string& identity,
+            const std::string& resource,
+            const std::string& decision,
+            const std::string& rule_id = ""
+        ) {
+            policy_evaluation(identity, resource, decision, rule_id);
+        }
+
+        // ---- Legacy convenience wrappers ----
+
+        inline void auth_event(const std::string& event, const std::string& identity = "") {
+            ZATNETT_INFO("{}", structured("identity", event,
+                event, {{"identity", identity}}));
+        }
+
+        inline void tunnel_event(
+            const std::string& event,
+            const std::string& session_id,
+            const std::string& client_ip = ""
+        ) {
+            ZATNETT_INFO("{}", structured("tunnel", event,
+                event, {{"session_id", session_id}, {"client_ip", client_ip}}));
+        }
+
+        template<typename T>
+        inline void metric(const std::string& name, T value, const std::string& unit = "") {
+            ZATNETT_DEBUG("{}", structured("config", "metric",
+                name, {{"name", name}, {"value", value}, {"unit", unit}}));
+        }
+
         inline void abuse_detected(
-            const std::string &pattern,
-            const std::string &source_ip,
-            const std::string &details,
+            const std::string& pattern,
+            const std::string& source_ip,
+            const std::string& details,
             uint32_t abuse_score
         ) {
-            ZATNETT_WARN("[SECURITY] type=abuse_detected ip={} pattern={} score={} details={}",
-                         source_ip, pattern, abuse_score, details);
+            ZATNETT_WARN("{}", structured("admin", "abuse_detected",
+                "Abuse pattern detected",
+                {{"pattern", pattern}, {"source_ip", source_ip},
+                 {"details", details}, {"abuse_score", abuse_score}}));
         }
 
-        /**
- * @brief Log IP blocked event
- */
         inline void ip_blocked(
-            const std::string &source_ip,
-            const std::string &reason,
+            const std::string& source_ip,
+            const std::string& reason,
             uint32_t duration_seconds
         ) {
-            ZATNETT_LOG_ERROR("[SECURITY] type=ip_blocked ip={} duration={}s reason={}",
-                              source_ip, duration_seconds, reason);
+            ZATNETT_LOG_ERROR("{}", structured("admin", "ip_blocked",
+                "IP address blocked",
+                {{"source_ip", source_ip}, {"reason", reason},
+                 {"duration_seconds", duration_seconds}}));
         }
 
-        /**
- * @brief Log resource warning
- */
-        inline void resource_warning(
-            const std::string &resource,
-            double usage_percent,
-            double threshold_percent
-        ) {
-            ZATNETT_WARN("[SECURITY] type=resource_warning resource={} usage={:.1f}% threshold={:.1f}%",
-                         resource, usage_percent, threshold_percent);
-        }
-
-        /**
- * @brief Log resource critical
- */
-        inline void resource_critical(
-            const std::string &resource,
-            double usage_percent,
-            double threshold_percent
-        ) {
-            ZATNETT_LOG_ERROR("[SECURITY] type=resource_critical resource={} usage={:.1f}% threshold={:.1f}%",
-                              resource, usage_percent, threshold_percent);
-        }
-
-        /**
- * @brief Log nonce replay attempt
- */
         inline void nonce_replay(
-            const std::string &source_ip,
-            const std::string &nonce_prefix
+            const std::string& source_ip,
+            const std::string& nonce_prefix
         ) {
-            ZATNETT_WARN("[SECURITY] type=nonce_replay ip={} nonce={}... ",
-                         source_ip, nonce_prefix);
+            ZATNETT_WARN("{}", structured("identity", "nonce_replay",
+                "Nonce replay attempt detected",
+                {{"source_ip", source_ip}, {"nonce_prefix", nonce_prefix}}));
         }
+
     } // namespace log
 } // namespace zatnett
